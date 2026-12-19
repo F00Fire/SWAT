@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>SWAT.Operations</RootNamespace>
+    <AssemblyName>SWAT.Operations</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\SWAT.Core\SWAT.Core.csproj" />
+    <ProjectReference Include="..\SWAT.Windows\SWAT.Windows.csproj" />
+    <Reference Include="System.Management" />
+  </ItemGroup>
+</Project>

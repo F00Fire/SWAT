@@ -1,0 +1,145 @@
+﻿<Window Style="{StaticResource AppWindow}" x:Class="SWAT.App.RunQueueWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="{Binding Title}" Width="780" Height="640" MinWidth="620" MinHeight="460"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
+        FocusManager.FocusedElement="{Binding ElementName=CancelButton}">
+    <Grid Margin="24">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <TextBlock Text="{Binding Title}" Style="{StaticResource Heading}" Margin="0,0,0,12"/>
+
+        <!-- Review -->
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Visibility="{Binding IsReview, Converter={StaticResource BoolToVis}}">
+            <StackPanel>
+                <TextBlock Text="Preparing a preview. Nothing has been changed." Style="{StaticResource Subtle}"
+                           Visibility="{Binding Loading, Converter={StaticResource BoolToVis}}"/>
+
+                <ItemsControl ItemsSource="{Binding Problems}" Margin="0,0,0,8">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <TextBlock Text="{Binding}" Foreground="{DynamicResource ErrorText}" TextWrapping="Wrap" FontWeight="SemiBold"/>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <ItemsControl ItemsSource="{Binding Items}" Focusable="False">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border Style="{StaticResource Card}">
+                                <StackPanel>
+                                    <TextBlock Text="{Binding Name}" Style="{StaticResource SubHeading}" TextWrapping="Wrap"/>
+                                    <WrapPanel>
+                                        <Border Style="{StaticResource Chip}"><TextBlock Style="{StaticResource ChipText}" Text="{Binding RiskText}"/></Border>
+                                        <Border Style="{StaticResource Chip}"><TextBlock Style="{StaticResource ChipText}" Text="{Binding ScopeText}"/></Border>
+                                        <Border Style="{StaticResource Chip}"><TextBlock Style="{StaticResource ChipText}" Text="{Binding Recovery}"/></Border>
+                                        <Border Style="{StaticResource Chip}" Visibility="{Binding RestartText, Converter={StaticResource StrToVis}}">
+                                            <TextBlock Style="{StaticResource ChipText}" Text="{Binding RestartText}"/>
+                                        </Border>
+                                    </WrapPanel>
+                                    <TextBlock Text="{Binding Summary}" Margin="0,8,0,0" TextWrapping="Wrap" FontWeight="SemiBold"/>
+                                    <ItemsControl ItemsSource="{Binding Lines}" Margin="0,4,0,0">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <TextBlock Text="{Binding}" TextWrapping="Wrap" Style="{StaticResource Subtle}"/>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                    <TextBlock Text="{Binding ConfirmationText}" Margin="0,8,0,0" TextWrapping="Wrap"
+                                               Foreground="{DynamicResource ErrorText}" FontWeight="SemiBold"
+                                               Visibility="{Binding ConfirmationText, Converter={StaticResource StrToVis}}"/>
+                                </StackPanel>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <Border Style="{StaticResource Card}" Visibility="{Binding NeedsAdminPrompt, Converter={StaticResource BoolToVis}}">
+                    <TextBlock Text="{Binding AdminNote}" TextWrapping="Wrap"/>
+                </Border>
+                <Border Style="{StaticResource Card}" Visibility="{Binding ShowRestoreOptions, Converter={StaticResource BoolToVis}}">
+                    <StackPanel>
+                        <CheckBox IsChecked="{Binding CreateRestorePoint, Mode=TwoWay}"
+                                  Content="Create a System Restore point first (recommended)"
+                                  AutomationProperties.Name="Create a restore point before changing the system"/>
+                        <TextBlock Style="{StaticResource Subtle}" Margin="22,2,0,6"
+                                   Text="A restore point can roll back system files and settings if something goes wrong. It does not restore documents. Windows may skip it (for example once within 24 hours)."/>
+                        <CheckBox IsChecked="{Binding ContinueWithoutRestorePoint, Mode=TwoWay}"
+                                  Visibility="{Binding ShowContinueOption, Converter={StaticResource BoolToVis}}"
+                                  Content="Continue even if a restore point cannot be created"/>
+                    </StackPanel>
+                </Border>
+                <TextBlock Margin="0,4,0,6" TextWrapping="Wrap" FontWeight="SemiBold"
+                           Visibility="{Binding RequiresAcknowledgement, Converter={StaticResource BoolToVis}}"
+                           Text="Confirmation needed: at least one action below cannot be undone or can affect Windows. Tick the box to unlock Run now."/>
+                <CheckBox IsChecked="{Binding Acknowledged, Mode=TwoWay}" Margin="0,0,0,0"
+                          Visibility="{Binding RequiresAcknowledgement, Converter={StaticResource BoolToVis}}"
+                          AutomationProperties.Name="Confirm that you understand the consequences">
+                    <TextBlock Text="{Binding AcknowledgementText}" TextWrapping="Wrap"/>
+                </CheckBox>
+            </StackPanel>
+        </ScrollViewer>
+
+        <!-- Running -->
+        <StackPanel Grid.Row="1" VerticalAlignment="Top" Margin="0,0,0,180" Visibility="{Binding IsRunning, Converter={StaticResource BoolToVis}}">
+            <TextBlock Text="{Binding Progress}" TextWrapping="Wrap" Margin="0,0,0,12" AutomationProperties.LiveSetting="Polite"/>
+            <ProgressBar IsIndeterminate="True"/>
+        </StackPanel>
+
+        <!-- Results -->
+        <ScrollViewer Grid.Row="1" VerticalAlignment="Stretch" VerticalScrollBarVisibility="Auto" Margin="0,0,0,0"
+                      Visibility="{Binding IsResults, Converter={StaticResource BoolToVis}}">
+            <StackPanel>
+                <TextBlock Text="{Binding Summary}" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,0,0,10"/>
+                <ItemsControl ItemsSource="{Binding Results}" Focusable="False">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border Style="{StaticResource Card}">
+                                <StackPanel>
+                                    <DockPanel>
+                                        <TextBlock DockPanel.Dock="Right" Text="{Binding Status}" FontWeight="SemiBold" Margin="12,0,0,0"/>
+                                        <TextBlock Text="{Binding Name}" Style="{StaticResource SubHeading}" TextWrapping="Wrap"/>
+                                    </DockPanel>
+                                    <TextBlock Text="{Binding Message}" TextWrapping="Wrap" Margin="0,6,0,0"/>
+                                    <TextBlock Text="{Binding Verification}" Style="{StaticResource Subtle}"
+                                               Visibility="{Binding Verification, Converter={StaticResource StrToVis}}"/>
+                                    <TextBlock Text="{Binding Skipped}" Style="{StaticResource Subtle}"
+                                               Visibility="{Binding Skipped, Converter={StaticResource StrToVis}}"/>
+                                    <TextBlock Text="{Binding Recovery}" Style="{StaticResource Subtle}"
+                                               Visibility="{Binding Recovery, Converter={StaticResource StrToVis}}"/>
+                                    <TextBlock Text="{Binding Restart}" FontWeight="SemiBold"
+                                               Visibility="{Binding Restart, Converter={StaticResource StrToVis}}"/>
+                                </StackPanel>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+        </ScrollViewer>
+
+        <TextBox Grid.Row="1" VerticalAlignment="Bottom" Height="170" IsReadOnly="True" TextWrapping="Wrap" FontFamily="Consolas" FontSize="12"
+                 VerticalScrollBarVisibility="Auto" Text="{Binding OutputText, Mode=OneWay}" TextChanged="OutputBox_TextChanged"
+                 Visibility="{Binding ShowOutput, Converter={StaticResource BoolToVis}}" AutomationProperties.Name="Live output"/>
+
+        <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
+            <Button Content="Restart Explorer..." Command="{Binding RestartExplorerCommand}"
+                    Visibility="{Binding ShowRestartExplorer, Converter={StaticResource BoolToVis}}"/>
+            <Button Style="{StaticResource AccentButton}" Content="Run now" Command="{Binding RunCommand}"
+                    Visibility="{Binding IsReview, Converter={StaticResource BoolToVis}}"
+                    AutomationProperties.Name="Run the reviewed actions now"/>
+            <Button x:Name="CancelButton" Content="{Binding CancelButtonText}" Command="{Binding CancelCommand}" IsCancel="True"
+                    Visibility="{Binding IsResults, Converter={StaticResource InvBoolToVis}}" Margin="0"
+                    IsEnabled="{Binding CancelEnabled}"/>
+            <Button Style="{StaticResource AccentButton}" Content="Close" Command="{Binding CloseCommand}" Margin="0"
+                    Visibility="{Binding IsResults, Converter={StaticResource BoolToVis}}"/>
+        </StackPanel>
+    </Grid>
+</Window>
+
+
+
+

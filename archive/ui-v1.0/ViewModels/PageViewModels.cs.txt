@@ -1,0 +1,383 @@
+using System;
+using System.Collections.Generic;
+using System.Collections.ObjectModel;
+using System.Diagnostics;
+using System.IO;
+using System.Linq;
+using System.Text;
+using System.Threading;
+using System.Threading.Tasks;
+using System.Windows;
+using System.Windows.Input;
+using Microsoft.Win32;
+using SWAT.Core;
+using SWAT.Operations;
+
+namespace SWAT.App.ViewModels
+{
+    public enum PageKind { Dashboard, Category, History, About }
+
+    public sealed class NavItem
+    {
+        public string Key { get; set; }
+        public string Title { get; set; }
+        public string Glyph { get; set; }
+        public PageKind Kind { get; set; }
+        public FeatureCategory? Category { get; set; }
+        public string Intro { get; set; }
+        /// <summary>Plain-text roadmap shown on the page. Not a control.</summary>
+        public string ComingLater { get; set; }
+    }
+
+    /// <summary>A category page (or the search-results page): a list of feature cards.</summary>
+    public sealed class FeaturePageViewModel : ObservableObject
+    {
+        public FeaturePageViewModel(string title, string intro, string comingLater, IEnumerable<FeatureCardViewModel> cards)
+        {
+            Title = title;
+            Intro = intro;
+            ComingLater = comingLater;
+            Cards = new ObservableCollection<FeatureCardViewModel>(cards);
+        }
+
+        public string Title { get; private set; }
+        public string Intro { get; private set; }
+        public string ComingLater { get; private set; }
+        public ObservableCollection<FeatureCardViewModel> Cards { get; private set; }
+        public int CardCount { get { return Cards.Count; } }
+    }
+
+    public sealed class DashboardViewModel : ObservableObject
+    {
+        private readonly MainViewModel _main;
+
+        public DashboardViewModel(MainViewModel main)
+        {
+            _main = main;
+        }
+
+        public MainViewModel Main { get { return _main; } }
+
+        public string WindowsLine
+        {
+            get
+            {
+                var os = _main.App.Os.GetOsInfo();
+                return (os.ProductName ?? "Windows") + "  " + (os.DisplayVersion ?? "") + "  (build " + os.BuildString + ")";
+            }
+        }
+        public string EditionLine { get { return "Edition: " + (_main.App.Os.GetOsInfo().EditionId ?? "unknown") + "  |  " + _main.App.Os.GetOsInfo().Architecture; } }
+        public string ElevationLine
+        {
+            get
+            {
+                return _main.App.Os.GetOsInfo().IsElevated
+                    ? "Running as administrator"
+                    : "Running as a standard session. SWAT asks for administrator rights only when an action needs them.";
+            }
+        }
+
+        public string DiskLine { get; private set; }
+        public double DiskUsedPercent { get; private set; }
+        public bool HasDisk { get; private set; }
+
+        public string AvailableLine
+        {
+            get
+            {
+                if (_main.LastScanUtc == null) return "Not scanned yet. Use Scan this PC for a read-only check.";
+                var n = _main.Cards.Count(c => c.IsActionable && c.Availability == Availability.Available);
+                return n + " optional action(s) currently available";
+            }
+        }
+        public string SelectedLine { get { return _main.SelectedCount + " action(s) selected"; } }
+        public string LastScanLine
+        {
+            get
+            {
+                return _main.LastScanUtc == null
+                    ? "Last scan: none this session"
+                    : "Last scan: " + _main.LastScanUtc.Value.ToLocalTime().ToString("g");
+            }
+        }
+        public string LastOperationLine { get; private set; }
+
+        public void Refresh()
+        {
+            try
+            {
+                var root = Path.GetPathRoot(Environment.SystemDirectory);
+                var d = new DriveInfo(root);
+                if (d.IsReady)
+                {
+                    HasDisk = true;
+                    var used = d.TotalSize - d.AvailableFreeSpace;
+                    DiskUsedPercent = d.TotalSize > 0 ? 100.0 * used / d.TotalSize : 0;
+                    DiskLine = root + "  " + SizeFormat.Bytes(d.AvailableFreeSpace) + " free of " + SizeFormat.Bytes(d.TotalSize);
+                }
+            }
+            catch { HasDisk = false; }
+
+            var last = _main.App.History.List().FirstOrDefault(e => e.Batch.Kind == "Apply");
+            LastOperationLine = last == null
+                ? "Last operation: none yet"
+                : "Last operation: " + last.Operation.FeatureName + " - " + last.Operation.Status
+                  + (last.Operation.Started.HasValue ? " (" + last.Operation.Started.Value.ToLocalTime().ToString("g") + ")" : "");
+
+            foreach (var n in new[] { "WindowsLine", "EditionLine", "ElevationLine", "DiskLine", "DiskUsedPercent", "HasDisk",
+                "AvailableLine", "SelectedLine", "LastScanLine", "LastOperationLine" })
+                Raise(n);
+        }
+    }
+
+    public sealed class AboutViewModel : ObservableObject
+    {
+        private readonly AppServices _app;
+
+        public AboutViewModel(AppServices app)
+        {
+            _app = app;
+            CheckForUpdatesCommand = new RelayCommand(_ => ExternalLauncher.Open(AppInfo.WebsiteUrl, _app.Log));
+            OpenLogsCommand = new RelayCommand(_ => ExternalLauncher.OpenFolder(_app.Paths.Logs, _app.Log));
+        }
+
+        public ICommand CheckForUpdatesCommand { get; private set; }
+        public ICommand OpenLogsCommand { get; private set; }
+
+        public string Version { get { return AppInfo.Version; } }
+        public string BuildDate
+        {
+            get
+            {
+                var d = AppInfo.BuildDate;
+                return d.HasValue ? d.Value.ToString("D") : "Unknown";
+            }
+        }
+        public string Website { get { return AppInfo.WebsiteUrl; } }
+        public string Compatibility
+        {
+            get
+            {
+                var a = SupportEvaluator.AssessOs(_app.Os.GetOsInfo());
+                return a.Level + ". " + a.Headline + (a.Notes.Count > 0 ? "  " + string.Join("  ", a.Notes) : "");
+            }
+        }
+        public string DataLocation { get { return _app.Paths.Root; } }
+        public string Privacy
+        {
+            get
+            {
+                return "No telemetry, ads, account or background service. S.W.A.T. makes no network connections of its own. "
+                     + "Check for Updates only opens the download page in your browser when you click it.";
+            }
+        }
+        public string Limitations
+        {
+            get
+            {
+                return "Supported: Windows 11 Home and Pro, 25H2 and later in the 26xxx line, x64. Other builds are reported as untested. "
+                     + "Administrator actions ask Windows for permission once per run and run in a short-lived helper. Deleted files, emptied Recycle Bin and repairs cannot be undone. "
+                     + "Where Windows has no supported way to change a setting (web search, diagnostic data, default browser), SWAT only opens the Windows Settings page.";
+            }
+        }
+        public string Roadmap
+        {
+            get
+            {
+                return "Coming later: app uninstall and WinGet upgrades, preinstalled-app removal, Recall/Copilot checks, classic context menu, "
+                     + "folder grouping, scheduled tasks and services, Windows Update and network resets, browser caches.";
+            }
+        }
+    }
+
+    public sealed class HistoryRowViewModel : ObservableObject
+    {
+        public HistoryRowViewModel(HistoryEntry entry)
+        {
+            Entry = entry;
+        }
+
+        public HistoryEntry Entry { get; private set; }
+        public string When
+        {
+            get { var d = Entry.Operation.Started; return d.HasValue ? d.Value.ToLocalTime().ToString("g") : "Unknown time"; }
+        }
+        public string Name { get { return Entry.Operation.FeatureName; } }
+        public string Kind { get { return Entry.Batch.Kind == "Rollback" ? "Restore" : "Change"; } }
+        public string Status
+        {
+            get
+            {
+                var s = Entry.Operation.Status;
+                return Entry.Operation.IsReverted ? s + " (restored)" : s;
+            }
+        }
+        public string Message { get { return Entry.Operation.Message; } }
+        public string BeforeAfter
+        {
+            get
+            {
+                var o = Entry.Operation;
+                if (string.IsNullOrEmpty(o.BeforeState) && string.IsNullOrEmpty(o.AfterState)) return null;
+                return "Before: " + (o.BeforeState ?? "-") + "   After: " + (o.AfterState ?? "-");
+            }
+        }
+        public string Recovery
+        {
+            get
+            {
+                var o = Entry.Operation;
+                if (Entry.Batch.Kind == "Rollback") return "Recorded restore";
+                switch (o.Reversibility)
+                {
+                    case "Full": return o.IsReverted ? "Already restored" : "Can be restored";
+                    case "Partial": return "Partly restorable";
+                    case "Manual": return "Manual recovery only";
+                    default: return "Cannot be undone";
+                }
+            }
+        }
+        public string Extra
+        {
+            get
+            {
+                var o = Entry.Operation;
+                var parts = new List<string>();
+                if (o.BytesMeasured) parts.Add("Measured: " + SizeFormat.Bytes(o.BytesAffected) + " removed");
+                if (o.Skipped.Count > 0) parts.Add(o.Skipped.Count + " item(s) skipped");
+                if (o.VerificationRan) parts.Add(o.VerificationPassed ? "Verified" : "Verification failed");
+                return parts.Count == 0 ? null : string.Join("  |  ", parts);
+            }
+        }
+    }
+
+    public sealed class HistoryViewModel : ObservableObject
+    {
+        private readonly AppServices _app;
+        private HistoryRowViewModel _selected;
+        private string _notice;
+
+        public HistoryViewModel(AppServices app)
+        {
+            _app = app;
+            Rows = new ObservableCollection<HistoryRowViewModel>();
+            RefreshCommand = new RelayCommand(_ => Refresh());
+            RestoreCommand = new AsyncRelayCommand(_ => RestoreAsync(), _ => Selected != null);
+            OpenLogsCommand = new RelayCommand(_ => ExternalLauncher.OpenFolder(_app.Paths.Logs, _app.Log));
+            ClearLogsCommand = new RelayCommand(_ => ClearLogs());
+            ExportCommand = new RelayCommand(_ => Export());
+        }
+
+        public ObservableCollection<HistoryRowViewModel> Rows { get; private set; }
+        public ICommand RefreshCommand { get; private set; }
+        public ICommand RestoreCommand { get; private set; }
+        public ICommand OpenLogsCommand { get; private set; }
+        public ICommand ClearLogsCommand { get; private set; }
+        public ICommand ExportCommand { get; private set; }
+
+        public HistoryRowViewModel Selected
+        {
+            get { return _selected; }
+            set { if (Set(ref _selected, value)) CommandManager.InvalidateRequerySuggested(); }
+        }
+
+        public string Notice
+        {
+            get { return _notice; }
+            set { Set(ref _notice, value); }
+        }
+
+        public int RowCount { get { return Rows.Count; } }
+
+        public Action<string> AfterRestore;
+
+        public void Refresh()
+        {
+            Rows.Clear();
+            foreach (var e in _app.History.List()) Rows.Add(new HistoryRowViewModel(e));
+            Raise("RowCount");
+            if (_app.History.UnreadableCount > 0)
+                Notice = _app.History.UnreadableCount + " history file(s) could not be read and were skipped.";
+        }
+
+        private async Task RestoreAsync()
+        {
+            var row = Selected;
+            if (row == null) return;
+            var preview = _app.History.PreviewRollback(row.Entry);
+            if (!preview.CanRevert)
+            {
+                MessageBox.Show(preview.Reason, "Restore", MessageBoxButton.OK, MessageBoxImage.Information);
+                return;
+            }
+
+            var sb = new StringBuilder();
+            sb.AppendLine("Restore the exact previous setting for \"" + row.Name + "\"?");
+            sb.AppendLine();
+            foreach (var l in preview.WillRestore) sb.AppendLine(l);
+            if (MessageBox.Show(sb.ToString(), "Restore previous setting", MessageBoxButton.OKCancel,
+                    MessageBoxImage.Question, MessageBoxResult.Cancel) != MessageBoxResult.OK) return;
+
+            bool force = false;
+            if (preview.Conflicts.Count > 0)
+            {
+                var c = new StringBuilder();
+                c.AppendLine("Something else changed this setting after SWAT did. Restoring will overwrite that newer value:");
+                c.AppendLine();
+                foreach (var x in preview.Conflicts)
+                    c.AppendLine(x.Target + "\n   SWAT set: " + x.Expected + "\n   Now: " + x.Actual);
+                c.AppendLine();
+                c.AppendLine("Restore anyway?");
+                if (MessageBox.Show(c.ToString(), "Setting was changed since", MessageBoxButton.YesNo,
+                        MessageBoxImage.Warning, MessageBoxResult.No) != MessageBoxResult.Yes) return;
+                force = true;
+            }
+
+            var result = await _app.History.RollbackAsync(row.Entry, force, CancellationToken.None);
+            Notice = result.Message;
+            Refresh();
+            var cb = AfterRestore;
+            if (cb != null) cb(result.Message);
+        }
+
+        private void ClearLogs()
+        {
+            if (MessageBox.Show("Delete SWAT's log files? History and restore data are kept.", "Clear logs",
+                    MessageBoxButton.OKCancel, MessageBoxImage.Question, MessageBoxResult.Cancel) != MessageBoxResult.OK) return;
+            var n = _app.Log.ClearAll();
+            Notice = "Removed " + n + " log file(s).";
+        }
+
+        private void Export()
+        {
+            var dlg = new SaveFileDialog
+            {
+                Title = "Export SWAT history",
+                FileName = "swat-history-" + DateTime.Now.ToString("yyyy-MM-dd") + ".txt",
+                Filter = "Text file (*.txt)|*.txt"
+            };
+            if (dlg.ShowDialog() != true) return;
+            try
+            {
+                var sb = new StringBuilder();
+                sb.AppendLine("S.W.A.T. " + AppInfo.Version + " history export");
+                sb.AppendLine("Contains operation names, times, results and messages. No settings values beyond the summaries shown here.");
+                sb.AppendLine();
+                foreach (var r in Rows)
+                {
+                    sb.AppendLine(r.When + " | " + r.Kind + " | " + r.Name + " | " + r.Status);
+                    if (!string.IsNullOrEmpty(r.Message)) sb.AppendLine("    " + r.Message);
+                    if (!string.IsNullOrEmpty(r.BeforeAfter)) sb.AppendLine("    " + r.BeforeAfter);
+                }
+                File.WriteAllText(dlg.FileName, sb.ToString());
+                Notice = "History exported.";
+            }
+            catch (Exception ex)
+            {
+                _app.Log.Error("History export failed", ex);
+                Notice = "Could not write that file: " + ex.Message;
+            }
+        }
+    }
+}
+

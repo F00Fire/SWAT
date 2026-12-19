@@ -1,0 +1,338 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Collections.ObjectModel;
+using System.ComponentModel;
+using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
+using System.Windows.Data;
+using System.Windows.Input;
+using SWAT.Core;
+
+namespace SWAT.App.ViewModels
+{
+    /// <summary>UI wrapper around one feature: shows its metadata, detected state and selection.</summary>
+    public sealed class FeatureCardViewModel : ObservableObject
+    {
+        private readonly AppServices _app;
+        private DetectResult _detect;
+        private bool _isScanning;
+        private bool _isSelected;
+        private bool _isExpanded;
+        private string _lastResult;
+
+        public FeatureCardViewModel(IFeature feature, AppServices app)
+        {
+            Feature = feature;
+            _app = app;
+            ScanCommand = new AsyncRelayCommand(async _ =>
+            {
+                await DetectAsync(CancellationToken.None);
+                if (IsInspectOnly) IsExpanded = true;
+            }, _ => !_isScanning);
+            ToggleExpandCommand = new RelayCommand(_ => IsExpanded = !IsExpanded);
+            OpenSettingsCommand = new RelayCommand(_ => ExternalLauncher.Open(SettingsUri, _app.Log),
+                _ => !string.IsNullOrEmpty(SettingsUri));
+        }
+
+        public IFeature Feature { get; private set; }
+        public FeatureMetadata Meta { get { return Feature.Metadata; } }
+
+        public ICommand ScanCommand { get; private set; }
+        public ICommand ToggleExpandCommand { get; private set; }
+        public ICommand OpenSettingsCommand { get; private set; }
+
+        public string Id { get { return Meta.Id; } }
+        public string Name { get { return Meta.Name; } }
+        public string Description { get { return Meta.Description; } }
+        public string HelpText { get { return Meta.HelpText; } }
+
+        // ---- Badges -------------------------------------------------------------------------------------------
+        public string RiskText { get { return Meta.Risk + " risk"; } }
+        public string ScopeText
+        {
+            get
+            {
+                if (Meta.NeedsAdmin) return "Needs administrator";
+                return Meta.Scope == ChangeScope.CurrentUser ? "Your account only" : "Whole PC";
+            }
+        }
+        public string RestartText
+        {
+            get
+            {
+                switch (Meta.Restart)
+                {
+                    case RestartType.Explorer: return "May need Explorer restart";
+                    case RestartType.SignOut: return "Needs sign-out";
+                    case RestartType.Windows: return "Needs restart";
+                    default: return null;
+                }
+            }
+        }
+        public string ReversibilityText
+        {
+            get
+            {
+                if (Meta.Kind == FeatureKind.Inspect) return "Read-only";
+                switch (Meta.Reversibility)
+                {
+                    case Reversibility.Full: return "Can be restored";
+                    case Reversibility.Partial: return "Partly restorable";
+                    case Reversibility.Manual: return "Manual recovery only";
+                    default: return "Cannot be undone";
+                }
+            }
+        }
+        public bool IsChoiceFeature { get { return Feature is IChoiceFeature; } }
+        public bool ShowSelect { get { return Meta.Kind != FeatureKind.Inspect && !IsChoiceFeature; } }
+        /// <summary>Anything that can change Windows or delete files (as opposed to read-only information).</summary>
+        public bool IsActionable { get { return Meta.Kind != FeatureKind.Inspect; } }
+        public ObservableCollection<ChoiceViewModel> Choices { get; } = new ObservableCollection<ChoiceViewModel>();
+        public bool HasChoices { get { return Choices.Count > 0; } }
+        public bool IsInspectOnly { get { return Meta.Kind == FeatureKind.Inspect; } }
+
+        // ---- Detected state -----------------------------------------------------------------------------------
+        public bool HasScanned { get { return _detect != null; } }
+        public DateTime? ScannedUtc { get { return _detect == null ? (DateTime?)null : _detect.ScannedUtc; } }
+
+        public Availability Availability
+        {
+            get { return _isScanning ? Availability.Scanning : (_detect == null ? Availability.Unknown : _detect.Availability); }
+        }
+
+        public string StatusText
+        {
+            get
+            {
+                switch (Availability)
+                {
+                    case Availability.Scanning: return "Scanning...";
+                    case Availability.Unknown: return Meta.DetectIsExpensive ? "Not scanned yet" : "Checking...";
+                    case Availability.Available: return IsInspectOnly ? "Ready to view" : "Ready";
+                    case Availability.AlreadyConfigured: return Meta.Kind == FeatureKind.Cleanup ? "Nothing to clean" : "Already set";
+                    case Availability.UnsupportedBuild: return "Not supported on this Windows build";
+                    case Availability.UnsupportedEdition: return "Not supported on this edition";
+                    case Availability.NotInstalled: return "Not installed";
+                    case Availability.ManagedByPolicy: return "Managed by your organisation";
+                    case Availability.RequiresAdmin: return "Needs administrator";
+                    case Availability.NotApplicable: return "Not applicable";
+                    default: return "Unavailable";
+                }
+            }
+        }
+
+        public string CurrentState { get { return _detect == null ? null : _detect.CurrentState; } }
+        public string ProposedState
+        {
+            get
+            {
+                if (_detect == null || IsInspectOnly) return null;
+                return _detect.Availability == Availability.Available ? _detect.ProposedState : null;
+            }
+        }
+        public string Reason
+        {
+            get
+            {
+                if (_detect == null) return null;
+                if (_detect.Availability == Availability.Available) return null;
+                return _detect.Reason;
+            }
+        }
+
+        /// <summary>One line of explanation: why a feature cannot be used, or nothing when it is ready.</summary>
+        public string Note { get { return ShowSelect ? SelectDisabledReason : Reason; } }
+
+        public string SettingsUri { get { return _detect == null ? null : _detect.SettingsUri; } }
+        public bool HasSettingsLink { get { return !string.IsNullOrEmpty(SettingsUri); } }
+
+        public ICollectionView DetailsView { get; private set; }
+        public int DetailCount { get { return _detect == null ? 0 : _detect.Details.Count; } }
+
+        public string ScanButtonText
+        {
+            get
+            {
+                if (Meta.UsesNetwork) return _detect == null ? "Run test" : "Run again";
+                return _detect == null ? (IsInspectOnly ? "View" : "Scan") : "Refresh";
+            }
+        }
+
+        public string SettingsButtonText
+        {
+            get { return _detect != null && !string.IsNullOrEmpty(_detect.SettingsButtonText) ? _detect.SettingsButtonText : "Open the matching Windows Settings page"; }
+        }
+
+        public bool IsScanning
+        {
+            get { return _isScanning; }
+            private set { if (Set(ref _isScanning, value)) RaiseState(); }
+        }
+
+        public bool IsExpanded
+        {
+            get { return _isExpanded; }
+            set { Set(ref _isExpanded, value); }
+        }
+
+        public string LastResult
+        {
+            get { return _lastResult; }
+            set { Set(ref _lastResult, value); }
+        }
+
+        // ---- Selection ----------------------------------------------------------------------------------------
+        /// <summary>
+        /// Only a ready, non-inspect feature can be queued. Anything that needs administrator rights is
+        /// not offered while SWAT runs unelevated (an elevated worker is planned for a later milestone).
+        /// </summary>
+        public bool CanSelect
+        {
+            get
+            {
+                if (!ShowSelect || _isScanning) return false;
+                if (Availability != Availability.Available) return false;
+                return true;
+            }
+        }
+
+        public string SelectDisabledReason
+        {
+            get
+            {
+                if (!ShowSelect || CanSelect) return null;
+                if (_detect == null) return Meta.DetectIsExpensive ? "Scan first to see what can be done." : "Checking...";
+                return Reason;
+            }
+        }
+
+        public bool IsSelected
+        {
+            get { return _isSelected; }
+            set
+            {
+                // Never selectable unless ready. Selections are not saved between sessions.
+                if (value && !CanSelect) value = false;
+                Set(ref _isSelected, value);
+            }
+        }
+
+        public void ClearSelection()
+        {
+            if (IsChoiceFeature)
+            {
+                foreach (var c in Choices) c.SetChecked(false);
+                UpdateChoiceSelection();
+            }
+            else IsSelected = false;
+        }
+
+        /// <summary>Pushes ticked list items to the handler and queues the card when anything is ticked.</summary>
+        public void UpdateChoiceSelection()
+        {
+            var cf = Feature as IChoiceFeature;
+            if (cf == null) return;
+            var ids = Choices.Where(c => c.IsChecked).Select(c => c.Id).ToList();
+            cf.SetSelectedChoices(ids);
+            var any = ids.Count > 0 && Availability == Availability.Available;
+            if (_isSelected != any) { _isSelected = any; Raise("IsSelected"); }
+        }
+
+        // ---- Detection ----------------------------------------------------------------------------------------
+        public async Task DetectAsync(CancellationToken ct)
+        {
+            IsScanning = true;
+            try
+            {
+                var result = await Task.Run(() => Feature.DetectAsync(ct), ct);
+                _detect = result;
+                BuildDetails(result);
+                var keep = new HashSet<string>(Choices.Where(c => c.IsChecked).Select(c => c.Id));
+                Choices.Clear();
+                foreach (var ch in result.Choices)
+                    Choices.Add(new ChoiceViewModel(ch, keep.Contains(ch.Id), UpdateChoiceSelection));
+                Raise("HasChoices");
+                if (IsChoiceFeature) UpdateChoiceSelection();
+                else if (!CanSelect) _isSelected = false;
+            }
+            catch (OperationCanceledException)
+            {
+                // Leave the previous state in place.
+                throw;
+            }
+            catch (Exception ex)
+            {
+                _app.Log.Error("Scan failed for " + Id, ex);
+                _detect = new DetectResult
+                {
+                    Availability = Availability.Unavailable,
+                    Reason = "SWAT could not check this item. Details are in the log.",
+                    CurrentState = "Unknown"
+                };
+                BuildDetails(_detect);
+            }
+            finally
+            {
+                IsScanning = false;
+                RaiseState();
+            }
+        }
+
+        private void BuildDetails(DetectResult r)
+        {
+            var view = new ListCollectionView(r.Details.ToList());
+            if (r.Details.Any(d => !string.IsNullOrEmpty(d.Group)))
+                view.GroupDescriptions.Add(new PropertyGroupDescription("Group"));
+            DetailsView = view;
+        }
+
+        public void RaiseState()
+        {
+            Raise("Availability"); Raise("StatusText"); Raise("CurrentState"); Raise("ProposedState");
+            Raise("Reason"); Raise("Note"); Raise("CanSelect"); Raise("SelectDisabledReason"); Raise("IsSelected");
+            Raise("DetailsView"); Raise("DetailCount"); Raise("SettingsUri"); Raise("HasSettingsLink"); Raise("SettingsButtonText");
+            Raise("ScanButtonText"); Raise("HasScanned"); Raise("ScannedUtc"); Raise("IsScanning");
+            CommandManager.InvalidateRequerySuggested();
+        }
+
+        public bool Matches(string[] tokens)
+        {
+            if (tokens.Length == 0) return true;
+            var hay = (Meta.Id + " " + Meta.Name + " " + Meta.Description + " " + string.Join(" ", Meta.SearchTerms)).ToLowerInvariant();
+            return tokens.All(t => hay.Contains(t));
+        }
+    }
+}
+
+
+
+namespace SWAT.App.ViewModels
+{
+    public sealed class ChoiceViewModel : ObservableObject
+    {
+        private bool _checked;
+        private readonly Action _changed;
+
+        public ChoiceViewModel(SWAT.Core.ChoiceItem item, bool isChecked, Action changed)
+        {
+            Id = item.Id; Label = item.Label; Detail = item.Detail;
+            _checked = isChecked;
+            _changed = changed;
+        }
+
+        public string Id { get; private set; }
+        public string Label { get; private set; }
+        public string Detail { get; private set; }
+
+        public bool IsChecked
+        {
+            get { return _checked; }
+            set { if (Set(ref _checked, value)) _changed(); }
+        }
+
+        public void SetChecked(bool v) { _checked = v; Raise("IsChecked"); }
+    }
+}
+
+

@@ -1,0 +1,388 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:vm="clr-namespace:SWAT.App.ViewModels"
+                    xmlns:app="clr-namespace:SWAT.App">
+
+    <BooleanToVisibilityConverter x:Key="BoolToVis"/>
+    <app:InverseBoolToVisibilityConverter x:Key="InvBoolToVis"/>
+    <app:StringToVisibilityConverter x:Key="StrToVis"/>
+    <app:CountToVisibilityConverter x:Key="CountToVis"/>
+    <app:ZeroCountToVisibilityConverter x:Key="ZeroToVis"/>
+
+    <!-- ================= My Preferences ================= -->
+    <DataTemplate DataType="{x:Type vm:PreferenceRowViewModel}">
+        <Border Style="{StaticResource Card}" Padding="16,12" Margin="0,0,0,8">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <StackPanel Margin="0,0,16,0">
+                    <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                    <TextBlock Text="{Binding Description}" Style="{StaticResource Subtle}" FontSize="13"/>
+                    <TextBlock Text="{Binding Note}" TextWrapping="Wrap" FontSize="13" Margin="0,4,0,0"
+                               Foreground="{DynamicResource Accent}"
+                               Visibility="{Binding Note, Converter={StaticResource StrToVis}}"/>
+                    <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
+                        <Button Style="{StaticResource Link}" Content="More info" Command="{Binding ToggleMoreCommand}" FontSize="12"
+                                AutomationProperties.Name="{Binding Title, StringFormat=More information about {0}}"/>
+                        <Button Style="{StaticResource Link}" Content="{Binding ManualButtonText}" Command="{Binding OpenManualCommand}" FontSize="12"
+                                Visibility="{Binding ShowManualButton, Converter={StaticResource BoolToVis}}"/>
+                    </StackPanel>
+                    <TextBlock Text="{Binding MoreInfo}" Style="{StaticResource Subtle}" FontSize="12" Margin="0,6,0,0"
+                               Visibility="{Binding ShowMore, Converter={StaticResource BoolToVis}}"/>
+                </StackPanel>
+                <CheckBox Grid.Column="1" Style="{StaticResource Switch}" VerticalAlignment="Center"
+                          IsChecked="{Binding IsOn, Mode=TwoWay}" IsEnabled="{Binding IsUsable}"
+                          Visibility="{Binding IsToggle, Converter={StaticResource BoolToVis}}"
+                          AutomationProperties.Name="{Binding Title}"/>
+                <ComboBox Grid.Column="1" VerticalAlignment="Center" ItemsSource="{Binding Options}"
+                          SelectedItem="{Binding SelectedOption, Mode=TwoWay}" IsEnabled="{Binding IsUsable}"
+                          Visibility="{Binding IsChoice, Converter={StaticResource BoolToVis}}"
+                          AutomationProperties.Name="{Binding Title}"/>
+            </Grid>
+        </Border>
+    </DataTemplate>
+
+    <DataTemplate DataType="{x:Type vm:PreferencesViewModel}">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <StackPanel Margin="32,24,32,8" MaxWidth="760">
+                <TextBlock Text="My Preferences" Style="{StaticResource Heading}"/>
+                <TextBlock Text="{Binding Headline}" FontSize="15" Margin="0,6,0,0" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
+                <TextBlock Text="{Binding Notice}" Style="{StaticResource Subtle}" Margin="0,4,0,0"
+                           Visibility="{Binding Notice, Converter={StaticResource StrToVis}}"/>
+            </StackPanel>
+
+            <!-- Editing view -->
+            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Focusable="False"
+                          Visibility="{Binding ShowEditor, Converter={StaticResource BoolToVis}}">
+                <StackPanel Margin="32,0,32,16" MaxWidth="760">
+                    <ItemsControl ItemsSource="{Binding Groups}" Focusable="False">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel>
+                                    <TextBlock Text="{Binding Name}" Style="{StaticResource GroupHeading}"/>
+                                    <ItemsControl ItemsSource="{Binding Rows}" Focusable="False"/>
+                                    <TextBlock Text="{Binding EmptyText}" Style="{StaticResource Subtle}" Margin="0,0,0,8"
+                                               Visibility="{Binding ShowEmpty, Converter={StaticResource BoolToVis}}"/>
+                                    <WrapPanel Visibility="{Binding HasLinks, Converter={StaticResource BoolToVis}}" Margin="0,2,0,0">
+                                        <TextBlock Text="In Windows Settings:" Style="{StaticResource Subtle}" FontSize="12" Margin="0,0,10,0"/>
+                                        <ItemsControl ItemsSource="{Binding Links}" Focusable="False">
+                                            <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate>
+                                                    <Button Style="{StaticResource Link}" Content="{Binding Text}" Command="{Binding OpenCommand}" FontSize="12"/>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                    </WrapPanel>
+                                </StackPanel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <WrapPanel Margin="0,18,0,0">
+                        <TextBlock Text="Profile:" VerticalAlignment="Center" Margin="0,0,8,0" FontSize="12"/>
+                        <ComboBox ItemsSource="{Binding Profiles}" SelectedItem="{Binding SelectedProfile, Mode=TwoWay}" MinWidth="150" Margin="0,0,14,0"
+                                  AutomationProperties.Name="Preferences profile"/>
+                        <Button Style="{StaticResource Link}" Content="New profile..." Command="{Binding NewProfileCommand}" FontSize="12" VerticalAlignment="Center"/>
+                        <Button Style="{StaticResource Link}" Content="Delete profile" Command="{Binding DeleteProfileCommand}" FontSize="12" VerticalAlignment="Center"/>
+                        <Button Style="{StaticResource Link}" Content="Export my preferences..." Command="{Binding ExportCommand}" FontSize="12" VerticalAlignment="Center"/>
+                        <Button Style="{StaticResource Link}" Content="Import my preferences..." Command="{Binding ImportCommand}" FontSize="12" VerticalAlignment="Center"/>
+                    </WrapPanel>
+                </StackPanel>
+            </ScrollViewer>
+
+            <!-- Result view -->
+            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Focusable="False"
+                          Visibility="{Binding ShowOutcome, Converter={StaticResource BoolToVis}}">
+                <StackPanel Margin="32,8,32,16" MaxWidth="760" DataContext="{Binding Outcome}">
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel>
+                            <TextBlock Text="{Binding Headline}" Style="{StaticResource SubHeading}" FontSize="20"/>
+                            <ItemsControl ItemsSource="{Binding Lines}" Margin="0,8,0,0" Focusable="False"/>
+                        </StackPanel>
+                    </Border>
+                    <ItemsControl ItemsSource="{Binding Help}" Focusable="False">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Style="{StaticResource Card}">
+                                    <StackPanel>
+                                        <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                                        <TextBlock Text="{Binding Message}" Style="{StaticResource Subtle}" Margin="0,2,0,0"/>
+                                        <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                                            <Button Content="{Binding ButtonText}" Command="{Binding ButtonCommand}"
+                                                    Visibility="{Binding HasButton, Converter={StaticResource BoolToVis}}"/>
+                                            <Button Content="{Binding SecondButtonText}" Command="{Binding SecondButtonCommand}"
+                                                    Visibility="{Binding HasSecondButton, Converter={StaticResource BoolToVis}}"/>
+                                        </StackPanel>
+                                    </StackPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <Border Style="{StaticResource Card}" Visibility="{Binding ShowRestartExplorer, Converter={StaticResource BoolToVis}}">
+                        <StackPanel>
+                            <TextBlock Text="Some changes appear after File Explorer restarts." TextWrapping="Wrap"/>
+                            <Button Content="Restart File Explorer" Command="{Binding RestartExplorerCommand}" HorizontalAlignment="Left" Margin="0,8,0,0"/>
+                        </StackPanel>
+                    </Border>
+                    <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                        <Button Style="{StaticResource AccentButton}" Content="Done" Command="{Binding DoneCommand}" MinWidth="100"/>
+                        <Button Style="{StaticResource Link}" Content="Details" Command="{Binding DetailsCommand}" VerticalAlignment="Center" Margin="8,0,14,0"/>
+                        <Button Style="{StaticResource Link}" Content="Undo changes" Command="{Binding UndoCommand}" VerticalAlignment="Center"
+                                Visibility="{Binding CanUndo, Converter={StaticResource BoolToVis}}"/>
+                    </StackPanel>
+                </StackPanel>
+            </ScrollViewer>
+
+            <!-- One primary action -->
+            <Border Grid.Row="2" Background="{DynamicResource SidebarBg}" BorderBrush="{DynamicResource CardBorder}" BorderThickness="0,1,0,0"
+                    Padding="32,12" Visibility="{Binding ShowEditor, Converter={StaticResource BoolToVis}}">
+                <Button Style="{StaticResource AccentButton}" Content="Apply My Preferences" Command="{Binding ApplyCommand}"
+                        HorizontalAlignment="Left" MinWidth="200" Padding="20,9" Margin="0"
+                        AutomationProperties.Name="Apply my preferences"/>
+            </Border>
+        </Grid>
+    </DataTemplate>
+
+    <!-- ================= Clean & Fix ================= -->
+    <DataTemplate DataType="{x:Type vm:CleanFixViewModel}">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+            <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+                <StackPanel Margin="32,24,32,16" MaxWidth="760">
+                    <TextBlock Text="Clean &amp; Fix" Style="{StaticResource Heading}"/>
+                    <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
+                        <TextBlock Text="{Binding Summary}" FontSize="15" VerticalAlignment="Center" AutomationProperties.LiveSetting="Polite"/>
+                        <Button Style="{StaticResource Link}" Content="Refresh" Command="{Binding RefreshCommand}" Margin="14,0,14,0" VerticalAlignment="Center"
+                                Visibility="{Binding IsIdle, Converter={StaticResource BoolToVis}}"/>
+                        <Button Style="{StaticResource Link}" Content="Stop" Command="{Binding CancelScanCommand}" Margin="14,0,0,0" VerticalAlignment="Center"
+                                Visibility="{Binding IsScanning, Converter={StaticResource BoolToVis}}"/>
+                    </StackPanel>
+                    <ProgressBar IsIndeterminate="True" Margin="0,8,0,0" Visibility="{Binding IsScanning, Converter={StaticResource BoolToVis}}"/>
+                    <TextBlock Text="{Binding Result}" TextWrapping="Wrap" Margin="0,8,0,0" FontWeight="SemiBold"
+                               Visibility="{Binding Result, Converter={StaticResource StrToVis}}"/>
+
+                    <TextBlock Text="Files" Style="{StaticResource GroupHeading}"/>
+                    <ItemsControl ItemsSource="{Binding Items}" Focusable="False">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Style="{StaticResource Card}" Padding="16,12" Margin="0,0,0,8">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        <CheckBox IsChecked="{Binding IsChecked, Mode=TwoWay}" IsEnabled="{Binding IsAvailable}" VerticalAlignment="Center"
+                                                  AutomationProperties.Name="{Binding Title}"/>
+                                        <StackPanel Grid.Column="1">
+                                            <TextBlock Text="{Binding Title}" FontWeight="SemiBold"/>
+                                            <TextBlock Text="{Binding Description}" Style="{StaticResource Subtle}" FontSize="13"/>
+                                        </StackPanel>
+                                        <TextBlock Grid.Column="2" Text="{Binding SizeText}" VerticalAlignment="Center" Margin="12,0,0,0" TextWrapping="Wrap" MaxWidth="220"/>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="Windows Update leftovers are cleaned by Windows itself:" Style="{StaticResource Subtle}" FontSize="12" Margin="0,0,10,0"/>
+                        <Button Style="{StaticResource Link}" Content="Open Storage settings" Command="{Binding OpenStorageCommand}" FontSize="12"/>
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                        <TextBlock Text="Your own folders aren't checked automatically:" Style="{StaticResource Subtle}" FontSize="12" Margin="0,0,10,0"/>
+                        <Button Style="{StaticResource Link}" Content="Review large and duplicate files..." Command="{Binding FindFilesCommand}" FontSize="12"/>
+                    </StackPanel>
+
+                    <TextBlock Text="Broken Installed Apps entries" Style="{StaticResource GroupHeading}" Margin="0,26,0,2"/>
+                    <TextBlock Style="{StaticResource Subtle}" FontSize="13" Margin="0,0,0,8"
+                               Text="Apps listed in Windows Settings that no longer seem to be installed. Removing an entry removes the listing only; it doesn't uninstall anything."/>
+                    <TextBlock Text="No broken entries found." Style="{StaticResource Subtle}" Visibility="{Binding NoListings, Converter={StaticResource BoolToVis}}"/>
+                    <ItemsControl ItemsSource="{Binding Listings}" Focusable="False">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Style="{StaticResource Card}" Padding="16,12" Margin="0,0,0,8">
+                                    <CheckBox IsChecked="{Binding IsChecked, Mode=TwoWay}" AutomationProperties.Name="{Binding Name}">
+                                        <StackPanel>
+                                            <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                                            <TextBlock Text="{Binding Detail}" Style="{StaticResource Subtle}" FontSize="13"/>
+                                        </StackPanel>
+                                    </CheckBox>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <TextBlock Text="{Binding ReviewText}" Style="{StaticResource Subtle}" FontSize="12" Visibility="{Binding ReviewText, Converter={StaticResource StrToVis}}"/>
+                    <Button Content="Remove selected listings" Command="{Binding RemoveListingsCommand}" HorizontalAlignment="Left" Margin="0,8,0,0"
+                            Visibility="{Binding HasListings, Converter={StaticResource BoolToVis}}"/>
+                    <TextBlock Text="{Binding ListingResult}" TextWrapping="Wrap" Margin="0,8,0,0" Visibility="{Binding ListingResult, Converter={StaticResource StrToVis}}"/>
+                    <ItemsControl ItemsSource="{Binding ListingUndo}" Focusable="False">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Button Style="{StaticResource Link}" Content="{Binding ButtonText}" Command="{Binding ButtonCommand}" Margin="0,6,0,0" HorizontalAlignment="Left"/>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </ScrollViewer>
+            <Border Grid.Row="1" Background="{DynamicResource SidebarBg}" BorderBrush="{DynamicResource CardBorder}" BorderThickness="0,1,0,0" Padding="32,12">
+                <Button Style="{StaticResource AccentButton}" Content="Clean Selected" Command="{Binding CleanCommand}"
+                        HorizontalAlignment="Left" MinWidth="160" Padding="20,9" Margin="0"/>
+            </Border>
+        </Grid>
+    </DataTemplate>
+
+    <!-- ================= Tools ================= -->
+    <DataTemplate DataType="{x:Type vm:ToolsViewModel}">
+        <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+            <StackPanel Margin="32,24,32,24" MaxWidth="760">
+                <TextBlock Text="Tools" Style="{StaticResource Heading}"/>
+
+                <TextBlock Text="Fix Windows" Style="{StaticResource GroupHeading}"/>
+                <TextBlock Style="{StaticResource Subtle}" FontSize="13" Margin="0,0,0,8" Text="Tick what you need and run them together."/>
+                <ItemsControl ItemsSource="{Binding Repairs}" Focusable="False">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border Style="{StaticResource Card}" Padding="16,10" Margin="0,0,0,6">
+                                <CheckBox IsChecked="{Binding IsChecked, Mode=TwoWay}" AutomationProperties.Name="{Binding Title}">
+                                    <StackPanel>
+                                        <TextBlock Text="{Binding Title}" FontWeight="SemiBold"/>
+                                        <TextBlock Text="{Binding Detail}" Style="{StaticResource Subtle}" FontSize="13"/>
+                                    </StackPanel>
+                                </CheckBox>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                    <Button Style="{StaticResource AccentButton}" Content="Run selected" Command="{Binding RunRepairsCommand}" MinWidth="140"/>
+                    <TextBlock Text="{Binding AdminNote}" Style="{StaticResource Subtle}" FontSize="12" VerticalAlignment="Center"
+                               Visibility="{Binding AdminNote, Converter={StaticResource StrToVis}}"/>
+                </StackPanel>
+                <WrapPanel Margin="0,8,0,0">
+                    <TextBlock Text="In Windows Settings:" Style="{StaticResource Subtle}" FontSize="12" Margin="0,0,10,0"/>
+                    <Button Style="{StaticResource Link}" Content="Windows Update troubleshooter" Command="{Binding TroubleshootCommand}" FontSize="12"/>
+                    <Button Style="{StaticResource Link}" Content="Change DNS servers" Command="{Binding DnsSettingsCommand}" FontSize="12"/>
+                </WrapPanel>
+
+                <TextBlock Text="Apps" Style="{StaticResource GroupHeading}" Margin="0,26,0,6"/>
+                <Border Style="{StaticResource Card}">
+                    <StackPanel>
+                        <DockPanel>
+                            <Button DockPanel.Dock="Right" Content="Check for updates" Command="{Binding CheckUpdatesCommand}" Margin="0"/>
+                            <StackPanel>
+                                <TextBlock Text="App updates" FontWeight="SemiBold"/>
+                                <TextBlock Text="Uses Windows Package Manager and the internet." Style="{StaticResource Subtle}" FontSize="13"/>
+                            </StackPanel>
+                        </DockPanel>
+                        <ProgressBar IsIndeterminate="True" Margin="0,8,0,0" Visibility="{Binding IsCheckingUpdates, Converter={StaticResource BoolToVis}}"/>
+                        <TextBlock Text="{Binding UpdatesStatus}" TextWrapping="Wrap" Margin="0,8,0,0" Visibility="{Binding UpdatesStatus, Converter={StaticResource StrToVis}}"/>
+                        <ItemsControl ItemsSource="{Binding Updates}" Margin="0,6,0,0" Focusable="False">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <CheckBox IsChecked="{Binding IsChecked, Mode=TwoWay}" Margin="0,3" AutomationProperties.Name="{Binding Title}">
+                                        <TextBlock><Run Text="{Binding Title, Mode=OneWay}" FontWeight="SemiBold"/><Run Text="   "/><Run Text="{Binding Detail, Mode=OneWay}" Foreground="{DynamicResource TextSecondary}"/></TextBlock>
+                                    </CheckBox>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <Button Content="Update selected" Command="{Binding UpdateSelectedCommand}" HorizontalAlignment="Left" Margin="0,8,0,0"
+                                Visibility="{Binding HasUpdates, Converter={StaticResource BoolToVis}}"/>
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource Card}">
+                    <DockPanel>
+                        <Button DockPanel.Dock="Right" Content="Choose apps..." Command="{Binding UninstallCommand}" Margin="0"/>
+                        <StackPanel>
+                            <TextBlock Text="Uninstall apps" FontWeight="SemiBold"/>
+                            <TextBlock Text="Runs each app's own uninstaller, then checks it really went." Style="{StaticResource Subtle}" FontSize="13"/>
+                        </StackPanel>
+                    </DockPanel>
+                </Border>
+                <Border Style="{StaticResource Card}">
+                    <DockPanel>
+                        <Button DockPanel.Dock="Right" Content="Choose apps..." Command="{Binding BloatCommand}" Margin="0"/>
+                        <StackPanel>
+                            <TextBlock Text="Remove preinstalled apps" FontWeight="SemiBold"/>
+                            <TextBlock Text="Optional apps that came with Windows, such as News or Solitaire. Reinstall any time from the Store." Style="{StaticResource Subtle}" FontSize="13"/>
+                        </StackPanel>
+                    </DockPanel>
+                </Border>
+
+                <TextBlock Text="Information" Style="{StaticResource GroupHeading}" Margin="0,26,0,6"/>
+                <ItemsControl ItemsSource="{Binding Info}" Focusable="False">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border Style="{StaticResource Card}" Padding="16,10" Margin="0,0,0,6">
+                                <DockPanel>
+                                    <Button DockPanel.Dock="Right" Content="{Binding ButtonText}" Command="{Binding Command}" Margin="0" MinWidth="80"
+                                            AutomationProperties.Name="{Binding Title}"/>
+                                    <StackPanel>
+                                        <TextBlock Text="{Binding Title}" FontWeight="SemiBold"/>
+                                        <TextBlock Text="{Binding Description}" Style="{StaticResource Subtle}" FontSize="13"/>
+                                    </StackPanel>
+                                </DockPanel>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+        </ScrollViewer>
+    </DataTemplate>
+
+    <!-- ================= About ================= -->
+    <DataTemplate DataType="{x:Type vm:AboutViewModel}">
+        <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+            <StackPanel Margin="32,24,32,24" MaxWidth="760">
+                <TextBlock Text="About S.W.A.T." Style="{StaticResource Heading}"/>
+                <TextBlock Text="Simple Windows Administration Toolkit" Style="{StaticResource Subtle}" Margin="0,4,0,16"/>
+                <Border Style="{StaticResource Card}">
+                    <StackPanel>
+                        <TextBlock Text="{Binding Version}" FontSize="28" FontWeight="SemiBold" AutomationProperties.Name="Version"/>
+                        <TextBlock Text="{Binding BuildDate, StringFormat=Built {0}}" Style="{StaticResource Subtle}"/>
+                        <Button Style="{StaticResource AccentButton}" Content="Check for Updates" Command="{Binding CheckForUpdatesCommand}"
+                                HorizontalAlignment="Left" Margin="0,12,0,0"/>
+                        <TextBlock Text="{Binding Website, StringFormat=Opens {0} in your browser.}" Style="{StaticResource Subtle}" FontSize="12" Margin="0,6,0,0"/>
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource Card}">
+                    <StackPanel>
+                        <TextBlock Text="This PC" FontWeight="SemiBold"/>
+                        <TextBlock Text="{Binding ThisPc}" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                        <TextBlock Text="{Binding Compatibility}" Style="{StaticResource Subtle}" Margin="0,4,0,0"/>
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource Card}">
+                    <StackPanel>
+                        <TextBlock Text="Privacy and limits" FontWeight="SemiBold"/>
+                        <TextBlock Text="{Binding Privacy}" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                        <TextBlock Text="{Binding Limitations}" Style="{StaticResource Subtle}" Margin="0,6,0,0"/>
+                    </StackPanel>
+                </Border>
+                <Expander Header="Help" Foreground="{DynamicResource TextPrimary}" Margin="0,4,0,8">
+                    <TextBlock Text="{Binding Help}" TextWrapping="Wrap" Margin="0,8,0,0"/>
+                </Expander>
+                <Expander Header="Advanced" Foreground="{DynamicResource TextPrimary}" Margin="0,4,0,0">
+                    <StackPanel Margin="0,8,0,0">
+                        <StackPanel Orientation="Horizontal">
+                            <Button Content="History and undo..." Command="{Binding HistoryCommand}"/>
+                            <Button Content="Open logs folder" Command="{Binding OpenLogsCommand}"/>
+                            <Button Content="Clear S.W.A.T. logs" Command="{Binding ClearLogsCommand}"/>
+                        </StackPanel>
+                        <TextBlock Text="{Binding Notice}" Style="{StaticResource Subtle}" Margin="0,6,0,0" Visibility="{Binding Notice, Converter={StaticResource StrToVis}}"/>
+                    </StackPanel>
+                </Expander>
+            </StackPanel>
+        </ScrollViewer>
+    </DataTemplate>
+</ResourceDictionary>

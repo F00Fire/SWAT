@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <UseWPF>true</UseWPF>
+    <RootNamespace>SWAT.App</RootNamespace>
+    <AssemblyName>SWAT</AssemblyName>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <GenerateAssemblyInfo>true</GenerateAssemblyInfo>
+    <Title>S.W.A.T. - Simple Windows Administration Toolkit</Title>
+    <Description>Inspect, clean, repair and customise Windows 11. Portable. No telemetry.</Description>
+    <DebugType>none</DebugType>
+    <DebugSymbols>false</DebugSymbols>
+    <ApplicationIcon>swat.ico</ApplicationIcon>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\SWAT.Core\SWAT.Core.csproj" />
+    <ProjectReference Include="..\SWAT.Windows\SWAT.Windows.csproj" />
+    <ProjectReference Include="..\SWAT.Operations\SWAT.Operations.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Build-time only: embeds SWAT.*.dll into SWAT.exe so the download is a single portable file. -->
+    <PackageReference Include="Costura.Fody" Version="6.0.0" PrivateAssets="all" />
+  </ItemGroup>
+  <ItemGroup>
+    <Resource Include="swat.ico" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,384 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Collections.ObjectModel;
+using System.Linq;
+using System.Text;
+using System.Threading;
+using System.Threading.Tasks;
+using System.Windows;
+using System.Windows.Input;
+using SWAT.Core;
+using SWAT.Operations;
+
+namespace SWAT.App.ViewModels
+{
+    public enum RunPhase { Review, Running, Results }
+
+    public sealed class QueueItemViewModel : ObservableObject
+    {
+        public FeatureCardViewModel Card { get; set; }
+        public string Name { get { return Card.Name; } }
+        public string Summary { get; set; }
+        public List<string> Lines { get; set; }
+        public bool IsDestructive { get; set; }
+        public string ConfirmationText { get; set; }
+        public string RiskText { get { return Card.RiskText; } }
+        public string ScopeText { get { return Card.ScopeText; } }
+        public string Recovery { get { return Card.ReversibilityText; } }
+        public string RestartText { get { return Card.RestartText; } }
+    }
+
+    public sealed class ResultItemViewModel
+    {
+        public string Name { get; set; }
+        public string Status { get; set; }
+        public string Message { get; set; }
+        public string Verification { get; set; }
+        public string Recovery { get; set; }
+        public string Skipped { get; set; }
+        public string Restart { get; set; }
+    }
+
+    public sealed class RunQueueViewModel : ObservableObject
+    {
+        private const int MaxOutputChars = 60000;
+
+        private readonly AppServices _app;
+        private readonly IList<FeatureCardViewModel> _cards;
+        private readonly StringBuilder _output = new StringBuilder();
+        private CancellationTokenSource _cts;
+        private RunPhase _phase = RunPhase.Review;
+        private bool _acknowledged;
+        private bool _loading = true;
+        private string _progress;
+        private string _summary;
+        private bool _cancelRequested;
+        private string _currentFeatureId;
+        private bool _createRestorePoint = true;
+        private bool _continueWithout;
+
+        public RunQueueViewModel(AppServices app, IList<FeatureCardViewModel> cards)
+        {
+            _app = app;
+            _cards = cards;
+            Items = new ObservableCollection<QueueItemViewModel>();
+            Problems = new ObservableCollection<string>();
+            Results = new ObservableCollection<ResultItemViewModel>();
+            RunCommand = new AsyncRelayCommand(_ => RunAsync(), _ => CanRun);
+            CancelCommand = new RelayCommand(_ => CancelOrClose());
+            CloseCommand = new RelayCommand(_ => { var h = RequestClose; if (h != null) h(Ran); });
+            RestartExplorerCommand = new RelayCommand(_ => RestartExplorer());
+        }
+
+        public event Action<bool> RequestClose;
+        public bool Ran { get; private set; }
+        public List<OperationRecord> Operations { get; private set; } = new List<OperationRecord>();
+
+        public ObservableCollection<QueueItemViewModel> Items { get; private set; }
+        public ObservableCollection<string> Problems { get; private set; }
+        public ObservableCollection<ResultItemViewModel> Results { get; private set; }
+
+        public ICommand RunCommand { get; private set; }
+        public ICommand CancelCommand { get; private set; }
+        public ICommand CloseCommand { get; private set; }
+        public ICommand RestartExplorerCommand { get; private set; }
+
+        // ---- Admin / restore point info ------------------------------------------------------------------------
+        private bool Elevated { get { return _app.Os.GetOsInfo().IsElevated; } }
+        private IEnumerable<FeatureCardViewModel> AdminCards { get { return _cards.Where(c => c.Meta.NeedsAdmin); } }
+
+        public bool NeedsAdminPrompt { get { return !Elevated && AdminCards.Any(); } }
+        public string AdminNote
+        {
+            get { return "Some actions need administrator rights. Windows will ask for your permission once when you click Run now. If you decline, those actions are skipped and nothing is changed."; }
+        }
+
+        public bool ShowRestoreOptions { get { return AdminCards.Any(c => c.Meta.IsSystemAltering); } }
+
+        public bool CreateRestorePoint
+        {
+            get { return _createRestorePoint; }
+            set { if (Set(ref _createRestorePoint, value)) Raise("ShowContinueOption"); }
+        }
+
+        public bool ShowContinueOption { get { return ShowRestoreOptions && _createRestorePoint; } }
+
+        public bool ContinueWithoutRestorePoint
+        {
+            get { return _continueWithout; }
+            set { Set(ref _continueWithout, value); }
+        }
+
+        public RunPhase Phase
+        {
+            get { return _phase; }
+            private set
+            {
+                if (Set(ref _phase, value))
+                {
+                    Raise("IsReview"); Raise("IsRunning"); Raise("IsResults"); Raise("Title"); Raise("CancelEnabled"); Raise("CancelButtonText");
+                    Raise("ShowOutput");
+                    CommandManager.InvalidateRequerySuggested();
+                }
+            }
+        }
+
+        public bool IsReview { get { return _phase == RunPhase.Review; } }
+        public bool IsRunning { get { return _phase == RunPhase.Running; } }
+        public bool IsResults { get { return _phase == RunPhase.Results; } }
+        public bool ShowOutput { get { return _phase != RunPhase.Review && _output.Length > 0; } }
+        public string OutputText { get { return _output.ToString(); } }
+
+        public string Title
+        {
+            get
+            {
+                switch (_phase)
+                {
+                    case RunPhase.Review: return "Review before running";
+                    case RunPhase.Running: return "Working...";
+                    default: return "Results";
+                }
+            }
+        }
+
+        public bool Loading { get { return _loading; } private set { Set(ref _loading, value); } }
+
+        public bool RequiresAcknowledgement
+        {
+            get { return Items.Any(i => i.IsDestructive || i.Card.Meta.Risk == RiskTier.Advanced); }
+        }
+
+        public string AcknowledgementText
+        {
+            get
+            {
+                var parts = new List<string>();
+                if (Items.Any(i => i.IsDestructive)) parts.Add("Deleted items cannot be restored");
+                if (Items.Any(i => i.Card.Meta.Risk == RiskTier.Advanced)) parts.Add("Advanced actions can affect Windows");
+                return string.Join(". ", parts) + ". I have read the details above and want to continue.";
+            }
+        }
+
+        public bool Acknowledged
+        {
+            get { return _acknowledged; }
+            set { if (Set(ref _acknowledged, value)) CommandManager.InvalidateRequerySuggested(); }
+        }
+
+        public bool CanRun
+        {
+            get
+            {
+                return _phase == RunPhase.Review && !_loading && Problems.Count == 0 && Items.Count > 0
+                    && (!RequiresAcknowledgement || _acknowledged);
+            }
+        }
+
+        public string Progress { get { return _progress; } private set { Set(ref _progress, value); } }
+        public string Summary { get { return _summary; } private set { Set(ref _summary, value); } }
+
+        public string CancelButtonText
+        {
+            get
+            {
+                if (_phase == RunPhase.Review) return "Cancel";
+                return _cancelRequested ? "Cancel requested..." : "Cancel";
+            }
+        }
+
+        public bool CanCancelRunning { get { return _phase == RunPhase.Running && !_cancelRequested; } }
+        public bool CancelEnabled { get { return _phase == RunPhase.Review || CanCancelRunning; } }
+
+        public bool ShowRestartExplorer { get { return Operations.Any(o => o.RestartNeeded == "Explorer" && o.StatusValue == OperationStatus.Success); } }
+
+        public async Task LoadAsync()
+        {
+            try
+            {
+                var problems = OperationEngine.ValidateSelection(_cards.Select(c => c.Feature).ToList());
+                foreach (var p in problems) Problems.Add(p);
+
+                foreach (var c in _cards)
+                {
+                    var prev = await c.Feature.PreviewAsync(CancellationToken.None);
+                    Items.Add(new QueueItemViewModel
+                    {
+                        Card = c,
+                        Summary = prev.Summary,
+                        Lines = prev.Lines,
+                        IsDestructive = prev.IsDestructive,
+                        ConfirmationText = prev.ConfirmationText
+                    });
+                }
+            }
+            catch (Exception ex)
+            {
+                _app.Log.Error("Could not build the preview", ex);
+                Problems.Add("SWAT could not prepare a preview, so nothing will be run. Details are in the log.");
+            }
+            finally
+            {
+                Loading = false;
+                Raise("RequiresAcknowledgement"); Raise("AcknowledgementText");
+                Raise("NeedsAdminPrompt"); Raise("ShowRestoreOptions"); Raise("ShowContinueOption");
+                CommandManager.InvalidateRequerySuggested();
+            }
+        }
+
+        private void CancelOrClose()
+        {
+            if (_phase == RunPhase.Review) { Ran = false; var h = RequestClose; if (h != null) h(false); return; }
+            if (_phase == RunPhase.Running && _cts != null && !_cancelRequested)
+            {
+                _cancelRequested = true;
+                _cts.Cancel();
+                var current = _cards.FirstOrDefault(c => c.Id == _currentFeatureId);
+                Progress = current != null && !current.Meta.CanInterrupt
+                    ? "Cannot safely interrupt \"" + current.Name + "\" at this stage. SWAT will let it finish, then stop before starting anything else."
+                    : "Cancel requested. SWAT stops after the item it is working on. Anything already done is not undone automatically.";
+                Raise("CancelButtonText"); Raise("CanCancelRunning"); Raise("CancelEnabled");
+            }
+        }
+
+        private void Append(string line)
+        {
+            if (_output.Length > MaxOutputChars) _output.Remove(0, _output.Length - MaxOutputChars / 2);
+            _output.AppendLine(line);
+            Raise("OutputText"); Raise("ShowOutput");
+        }
+
+        private async Task RunAsync()
+        {
+            Phase = RunPhase.Running;
+            _cts = new CancellationTokenSource();
+            Ran = true;
+            Raise("CancelButtonText"); Raise("CanCancelRunning"); Raise("CancelEnabled");
+
+            var progress = new Progress<OperationProgress>(p =>
+            {
+                _currentFeatureId = p.FeatureId;
+                if (p.Step == "Applying" && !string.IsNullOrEmpty(p.Message)) Append(p.FeatureName + ": " + p.Message);
+                if (!_cancelRequested)
+                    Progress = "(" + (p.Index + 1) + " of " + p.Total + ") " + p.FeatureName + ": " + p.Message;
+            });
+
+            var ops = new List<OperationRecord>();
+            try
+            {
+                var elevated = Elevated;
+                var adminCards = _cards.Where(c => c.Meta.NeedsAdmin && !elevated).ToList();
+                var localCards = _cards.Where(c => !(c.Meta.NeedsAdmin && !elevated)).ToList();
+
+                RunOptions options = null;
+                var restore = _app.Features.Get(ElevationRules.RestorePointId);
+                if (_createRestorePoint && restore != null && ShowRestoreOptions)
+                    options = new RunOptions { RestorePointFeature = restore, ContinueWithoutRestorePoint = _continueWithout };
+
+                if (adminCards.Count > 0)
+                {
+                    Progress = "Waiting for Windows administrator permission...";
+                    var runner = new ElevatedRunner(_app.Store, _app.Log);
+                    var er = await runner.RunAsync(adminCards.Select(c => c.Feature).ToList(), options, progress, _cts.Token);
+                    if (er.Declined)
+                    {
+                        ops.AddRange(RecordSkipped(adminCards, "Administrator permission was declined, so this was not run. Nothing was changed."));
+                    }
+                    else
+                    {
+                        ops.AddRange(er.Operations);
+                        if (!er.Completed)
+                        {
+                            Append("Administrator helper: " + (er.Error ?? "ended unexpectedly"));
+                            _app.Store.RecoverInterrupted();
+                            if (er.Operations.Count == 0)
+                                ops.AddRange(RecordSkipped(adminCards, er.Error ?? "The administrator helper did not run. Nothing was changed."));
+                        }
+                    }
+                }
+
+                if (localCards.Count > 0 && !_cts.IsCancellationRequested)
+                {
+                    var batch = await _app.Engine.RunAsync(localCards.Select(c => c.Feature).ToList(), progress, _cts.Token,
+                        elevated ? options : null);
+                    ops.AddRange(batch.Operations);
+                }
+                else if (localCards.Count > 0)
+                {
+                    ops.AddRange(RecordSkipped(localCards, "Cancelled before it started. Nothing was changed."));
+                }
+
+                Operations = ops;
+                foreach (var op in ops) Results.Add(ToResult(op));
+                var ok = ops.Count(o => o.StatusValue == OperationStatus.Success);
+                Summary = ok + " of " + ops.Count + " action(s) completed successfully.";
+            }
+            catch (Exception ex)
+            {
+                _app.Log.Error("Batch failed", ex);
+                Summary = "The batch could not run: " + OperationEngine.FriendlyError(ex);
+            }
+            finally
+            {
+                _cts.Dispose();
+                _cts = null;
+                Raise("ShowRestartExplorer");
+                Phase = RunPhase.Results;
+            }
+        }
+
+        /// <summary>Writes a journal entry for actions that never ran, so History tells the whole story.</summary>
+        private IEnumerable<OperationRecord> RecordSkipped(IList<FeatureCardViewModel> cards, string message)
+        {
+            var os = _app.Os.GetOsInfo();
+            var batch = new BatchManifest
+            {
+                BatchId = HistoryStore.NewBatchId(), Kind = "Apply", StartedUtc = BatchManifest.Stamp(DateTime.UtcNow),
+                CompletedUtc = BatchManifest.Stamp(DateTime.UtcNow), AppVersion = AppInfo.Version, OsBuild = os.BuildString,
+                Elevated = os.IsElevated, Completed = true
+            };
+            foreach (var c in cards)
+                batch.Operations.Add(new OperationRecord
+                {
+                    OperationId = Guid.NewGuid().ToString("N"), FeatureId = c.Id, FeatureName = c.Name,
+                    StartedUtc = BatchManifest.Stamp(DateTime.UtcNow), StatusValue = OperationStatus.Skipped, Message = message,
+                    Reversibility = c.Meta.Reversibility.ToString(), RestartNeeded = "None"
+                });
+            try { _app.Store.Save(batch); } catch (Exception ex) { _app.Log.Error("Could not record skipped actions", ex); }
+            return batch.Operations;
+        }
+
+        private void RestartExplorer()
+        {
+            var r = MessageBox.Show(
+                "This closes File Explorer and the taskbar for a moment. Windows starts them again automatically. Unsaved Explorer windows are closed.\n\nRestart Explorer now?",
+                "Restart Explorer", MessageBoxButton.OKCancel, MessageBoxImage.Question, MessageBoxResult.Cancel);
+            if (r != MessageBoxResult.OK) return;
+            try { _app.FeatureServices.Explorer.RestartShell(); Append("Explorer was restarted at your request."); }
+            catch (Exception ex) { _app.Log.Error("Explorer restart failed", ex); Append("Could not restart Explorer."); }
+        }
+
+        private static ResultItemViewModel ToResult(OperationRecord op)
+        {
+            string recovery;
+            switch (op.Reversibility)
+            {
+                case "Full": recovery = op.StatusValue == OperationStatus.Success && op.Before.Count > 0 ? "You can restore the previous setting from History & Restore." : null; break;
+                case "None": recovery = op.StatusValue == OperationStatus.Skipped || op.StatusValue == OperationStatus.Failed && !op.BytesMeasured ? null : "This cannot be undone."; break;
+                case "Manual": recovery = op.StatusValue == OperationStatus.Success ? "Manual recovery only (use Windows)." : null; break;
+                default: recovery = null; break;
+            }
+
+            return new ResultItemViewModel
+            {
+                Name = op.FeatureName,
+                Status = op.Status,
+                Message = op.Message,
+                Verification = op.VerificationRan ? (op.VerificationPassed ? "Verified: " : "Not verified: ") + op.VerificationMessage : null,
+                Recovery = recovery,
+                Skipped = op.Skipped.Count > 0 ? op.Skipped.Count + " item(s) skipped. Reasons are in History & Restore and the log." : null,
+                Restart = op.RestartNeeded != "None" && !string.IsNullOrEmpty(op.RestartNeeded) ? "Needs: " + op.RestartNeeded : null
+            };
+        }
+    }
+}
