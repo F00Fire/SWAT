@@ -79,3 +79,13 @@ To add a feature: create a class deriving from `FeatureBase` (or `DwordToggleFea
 
 `%LOCALAPPDATA%\SWAT\` holds `settings.json` (window size, last page; never selections), `logs\` (30 days, capped) and `backups\` (operation journals, newest 200 kept). About > Open logs folder and History > Clear SWAT logs manage them. Deleting the folder is safe: you lose history and restore ability only.
 
+
+## Automatic releases (GitHub)
+
+Every push to `main` runs `.github/workflows/release.yml` on a Windows runner: build, tests, `build-release.ps1`, then it publishes a GitHub Release named `v<version>` (the version in `Directory.Build.props`) with these files:
+
+- `SWAT-<version>.zip` - the portable download (SWAT.exe, SHA256.txt, release notes)
+- `SWAT-latest.zip` - the same file under a fixed name, for the website
+- `SWAT-<version>-SHA256.txt` - checksum of SWAT.exe
+
+Bump `<Version>` in `Directory.Build.props` and add a `CHANGELOG.md` section before pushing a new release. Pushing the same version again replaces that release's files. The 21 tests that read the real PC (Store apps, WMI, registry) are skipped in the cloud run; run `dotnet test` locally for those.
