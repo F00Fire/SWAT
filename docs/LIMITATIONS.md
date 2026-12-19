@@ -49,7 +49,7 @@ Rule from the spec: say what SWAT can inspect, what it changed, what it could no
 
 ## Added in 2026.12.13.3 (spec v1.4)
 - **Classic right-click menu:** uses the per-user override Windows 11 reads when File Explorer starts. Microsoft may stop honouring it; SWAT asks you to confirm the visible menu once per Windows build and marks it unavailable if you say it didn't work.
-- **File grouping:** not offered. Explorer remembers views per folder (Shell Bags), so no global setting stays reliable.
+- **Never group files:** best effort. Explorer remembers grouping per folder (Shell Bags), so there is no global setting. SWAT turns grouping off in folders that have it and sets a default for the main folder types; a folder you later change with Group by will group again. Close extra Explorer windows before applying (they can write their old view back), then restart File Explorer. SWAT asks you to confirm on screen once per Windows build.
 - **Recall:** not offered as a switch. Presence and snapshot control can only be verified on a Copilot+ PC; SWAT links to Windows Settings.
 - **All-user (provisioned) app removal:** not offered until tested in a VM.
 - **Repair Windows Update:** no reset sequence is run; SWAT links to Windows' troubleshooters.

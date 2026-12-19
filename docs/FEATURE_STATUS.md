@@ -1,4 +1,4 @@
-# Feature status (spec v1.4, build 2026.12.13.3)
+# Feature status (spec v1.4, build 2026.12.13.4)
 
 Key: **Done** = real handler, support gating, UI in its one location, verification, error handling and automated tests. **Done (Settings route)** = SWAT shows state and opens the official Windows page because there is no verified supported method. **Partial** / **Missing** / **Blocked** / **Unverified** as in spec section 11.
 
@@ -38,7 +38,7 @@ Automated tests: `dotnet test SWAT.Tests` → 151 passed, 0 failed.
 | EXP.CLASSIC_CONTEXT | C/X | Partial (Unverified visually) | `ClassicMenuAndUpgrades.cs` | Build-gated; user confirms on-screen once per build. The PC shows it On (you applied it); not yet confirmed via the in-app check. |
 | EXP.START_TASKBAR | C/X | Done (manual check pending) | `PreferenceCatalog.cs`, `V14Prefs.cs` | Taskbar alignment, search box mode, Task view button. Widgets not offered (Windows blocks direct changes on recent builds). |
 | EXP.THEME | C | Done | `V14Prefs.cs` `ThemePreference` | Light/Dark for apps and Windows; broadcasts `ImmersiveColorSet`. 1 test. |
-| EXP.GROUPING | R | Blocked | — | No reliable global method (Shell Bags override it); kept out of the UI. |
+| EXP.GROUPING | R | Partial (best effort, Unverified on screen) | `Operations/V14Grouping.cs` | One switch in Windows appearance. Switches grouping off in every saved folder view that has it (real PC: 260) and sets a "no grouping" default for the six main folder types. Explorer can group a folder again if you choose Group by later, so SWAT reports "Partly on" and offers Apply again. After applying, SWAT asks you to confirm on screen; "No" undoes it and marks it unavailable on that build. 5 tests. Next: confirm visually on this PC. |
 | EXP.FILE_CONTEXT_EXT | not core | Not implemented by design | — | Spec says do not build. |
 
 ## 6D Privacy and AI

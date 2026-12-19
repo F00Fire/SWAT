@@ -373,7 +373,7 @@ namespace SWAT.Operations
     {
         private const string Adv = @"Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced";
 
-        public static IEnumerable<IPreference> Create(FeatureServices s)
+        public static IEnumerable<IPreference> Create(FeatureServices s, Func<string, bool?> groupingVerdict = null)
         {
             var build = s.Os.GetOsInfo().Build;
             var searchOptions = new List<DwordOption> { new DwordOption("hidden", "Hidden", 0), new DwordOption("icon", "Search icon", 1), new DwordOption("box", "Search box", 2) };
@@ -389,6 +389,7 @@ namespace SWAT.Operations
                 s, new RegistryTarget(RegHive.CurrentUser, Adv, "ShowTaskViewButton"),
                 new[] { new DwordOption("on", "On", 1), new DwordOption("off", "Off", 0) }, "on", true);
             yield return new ThemePreference(s);
+            yield return new GroupingPreference(s, groupingVerdict);
             yield return new DwordPreference("PRIV.RECENT_ITEMS", PreferenceGroups.Privacy, FeatureCategory.Privacy,
                 "Show recently opened files", "In Start, Jump Lists and File Explorer.",
                 "The same setting as Settings > Personalisation > Start > Show recommended files.... Your files aren't deleted.",

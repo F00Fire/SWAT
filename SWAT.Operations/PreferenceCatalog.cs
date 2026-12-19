@@ -341,7 +341,7 @@ namespace SWAT.Operations
         private const string Advanced = @"Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced";
 
         /// <summary>The fixed list of preferences. Startup apps are added separately because they differ per PC.</summary>
-        public static List<IPreference> CreateStatic(FeatureServices s, Func<string, bool?> classicMenuVerdict = null)
+        public static List<IPreference> CreateStatic(FeatureServices s, Func<string, bool?> classicMenuVerdict = null, Func<string, bool?> groupingVerdict = null)
         {
             Func<FeatureServices, string> folderPolicy = svc => ExplorerPolicy.FolderOptions(svc.Registry);
             Func<FeatureServices, string> adsPolicy = svc =>
@@ -389,7 +389,7 @@ namespace SWAT.Operations
 
                 new SuggestionsPreference(s),
                 new ChromeDefaultPreference(s)
-            }.Concat(PreferenceCatalogV14.Create(s)).ToList();
+            }.Concat(PreferenceCatalogV14.Create(s, groupingVerdict)).ToList();
         }
 
         public static List<IPreference> CreateStartup(FeatureServices s, StartupReader reader, CancellationToken ct)

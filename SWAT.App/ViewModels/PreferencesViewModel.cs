@@ -272,6 +272,12 @@ namespace SWAT.App.ViewModels
             return v == "works" ? true : v == "fails" ? (bool?)false : null;
         }
 
+        private bool? GroupingVerdict(string build)
+        {
+            var v = _app.Preferences.GetCheck("grouping/" + build);
+            return v == "works" ? true : v == "fails" ? (bool?)false : null;
+        }
+
         public async Task LoadAsync()
         {
             IsLoading = true;
@@ -279,7 +285,7 @@ namespace SWAT.App.ViewModels
             {
                 var loaded = await Task.Run(() =>
                 {
-                    var prefs = PreferenceCatalog.CreateStatic(_app.FeatureServices, ClassicVerdict);
+                    var prefs = PreferenceCatalog.CreateStatic(_app.FeatureServices, ClassicVerdict, GroupingVerdict);
                     try { prefs.AddRange(PreferenceCatalog.CreateStartup(_app.FeatureServices, PreferenceCatalog.DefaultStartupReader(_app.FeatureServices), CancellationToken.None)); }
                     catch (Exception ex) { _app.Log.Error("Startup apps could not be read", ex); }
                     try { prefs.AddRange(PreferenceCatalogV14.CreateTasks(_app.FeatureServices, CancellationToken.None)); }
@@ -329,6 +335,8 @@ namespace SWAT.App.ViewModels
             int alreadyCorrect = _rows.Count(r => r.IsSaved && r.IsUsable && !r.NeedsChange && !r.NeedsManualHelp);
             var manual = _rows.Where(r => r.NeedsManualHelp).ToList();
             var classicChange = changes.FirstOrDefault(r => r.Pref is ClassicMenuPreference && r.Desired == "on" && ((ClassicMenuPreference)r.Pref).NeedsVisualCheck);
+
+            var groupingChange = changes.FirstOrDefault(r => r.Pref is GroupingPreference && r.Desired == "on" && ((GroupingPreference)r.Pref).NeedsVisualCheck);
 
             IsBusy = true;
             Notice = null;
@@ -394,6 +402,20 @@ namespace SWAT.App.ViewModels
                 });
             }
 
+            if (groupingChange != null && result.Operations.Any(o => o.FeatureId == FolderGroupingFeature.FeatureId && o.StatusValue == OperationStatus.Success))
+            {
+                var gbuild = GroupingPreference.BuildKey(_app.Os.GetOsInfo());
+                outcome.Help.Add(new HelpItemViewModel
+                {
+                    Title = "Check that files are no longer grouped",
+                    Message = "Restart File Explorer, then open Downloads or Documents. Are the group headings (Today, Earlier this week...) gone?",
+                    ButtonText = "Yes, they're gone",
+                    ButtonCommand = new RelayCommand(_ => { _app.Preferences.SetCheck("grouping/" + gbuild, "works"); RemoveHelp(outcome, "Check that files are no longer grouped"); }),
+                    SecondButtonText = "No, undo it",
+                    SecondButtonCommand = new AsyncRelayCommand(async _ => await GroupingDidNotWorkAsync(outcome, gbuild))
+                });
+            }
+
             outcome.Lines.Add(applied == 1 ? "1 setting applied" : applied + " settings applied");
             if (alreadyCorrect > 0) outcome.Lines.Add(alreadyCorrect + " already correct");
             if (outcome.Help.Count > 0) outcome.Lines.Add(outcome.Help.Count == 1 ? "1 needs your help" : outcome.Help.Count + " need your help");
@@ -416,6 +438,21 @@ namespace SWAT.App.ViewModels
         {
             var item = o.Help.FirstOrDefault(h => h.Title == title);
             if (item != null) o.Help.Remove(item);
+        }
+
+        private async Task GroupingDidNotWorkAsync(OutcomeViewModel outcome, string build)
+        {
+            _app.Preferences.SetCheck("grouping/" + build, "fails");
+            var entry = outcome.UndoEntries.FirstOrDefault(e => e.Operation.FeatureId == FolderGroupingFeature.FeatureId);
+            if (entry != null)
+            {
+                await _app.History.RollbackAsync(entry, true, CancellationToken.None);
+                outcome.UndoEntries.Remove(entry);
+            }
+            _app.Preferences.Remove(new[] { FolderGroupingFeature.FeatureId });
+            RemoveHelp(outcome, "Check that files are no longer grouped");
+            Notice = "Undone. Never grouping files is marked as not available on this Windows version. Restart File Explorer to finish.";
+            await LoadAsync();
         }
 
         private async Task ClassicDidNotWorkAsync(OutcomeViewModel outcome, string build)

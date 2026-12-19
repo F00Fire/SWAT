@@ -2,7 +2,7 @@
 
 | Feature ID | Screen | Control | Primary action | Duplicated? |
 |---|---|---|---|---|
-| EXP.START_TASKBAR, EXP.TASKBAR_SEARCH, EXP.TASKVIEW, EXP.CLASSIC_CONTEXT, EXP.THEME | My Preferences > Windows appearance | Switch / drop-down | Apply My Preferences | No |
+| EXP.START_TASKBAR, EXP.TASKBAR_SEARCH, EXP.TASKVIEW, EXP.CLASSIC_CONTEXT, EXP.GROUPING, EXP.THEME | My Preferences > Windows appearance | Switch / drop-down | Apply My Preferences | No |
 | EXP.EXTENSIONS, EXP.HIDDENFILES, EXP.HOME | My Preferences > File Explorer | Switch / drop-down | Apply My Preferences | No |
 | PRIV.AD_ID, PRIV.SUGGESTIONS, PRIV.RECENT_ITEMS, PRIV.START_RECS | My Preferences > Privacy | Switch | Apply My Preferences | No |
 | PRIV.DIAGNOSTICS, PRIV.START_WEB, PRIV.ACTIVITY, PRIV.RECALL route | My Preferences > Privacy | Settings links | Opens Windows Settings | No |

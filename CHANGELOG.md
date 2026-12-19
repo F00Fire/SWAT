@@ -2,6 +2,9 @@
 
 Version format: `YYYY.MM.DD.N` (build date plus same-day revision). The version is set once in `Directory.Build.props`.
 
+## 2026.12.13.4
+- **My Preferences > Windows appearance: Never group files in folders** (`EXP.GROUPING`, best effort). Turns grouping off in saved folder views that group and sets a no-grouping default for the main folder types; exact undo; on-screen check after applying (a "No" undoes it). 6 new tests (5 logic, 1 read-only check of this PC's folder views).
+
 ## 2026.12.13.3 - Full scope (spec v1.4)
 Same four screens; every new feature has one location (`docs/UI_ACTION_MAP.md`).
 - **Clean & Fix:** browser cache per installed browser (cache only, skipped while open); "Review large and duplicate files" (SHA-256 duplicates, one copy always kept, moved to Recycle Bin); all-users broken listings can now be undone through the admin helper.
