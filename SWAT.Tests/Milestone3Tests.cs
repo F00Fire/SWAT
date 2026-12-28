@@ -288,7 +288,8 @@ namespace SWAT.Tests
                 Assert.Equal(OperationStatus.Success, ok.Operations[0].StatusValue);
                 Assert.True(ok.Operations[0].VerificationPassed);
 
-                rp.ActuallyCreate = false; // Windows says OK but skips it (24-hour limit)
+                rp.ActuallyCreate = false; // Windows says OK but makes nothing, and the last one is old
+                foreach (var point in rp.Points) point.CreatedLocal = DateTime.Now.AddDays(-2);
                 var skipped = await h.NewEngine().RunAsync(new List<IFeature> { new RestorePointCreateFeature(s) }, null, CancellationToken.None);
                 Assert.Equal(OperationStatus.Failed, skipped.Operations[0].StatusValue);
                 Assert.Contains("24 hours", skipped.Operations[0].Message);
@@ -386,9 +387,11 @@ namespace SWAT.Tests
                 Assert.Equal(OperationStatus.Success, ok.Status);
                 Assert.Equal("/Online /Cleanup-Image /CheckHealth", p.LastArgs);
 
-                p.Lines = new[] { "The component store is repairable." };
+                p.Lines = new[] { "The component store is repairable.", "The operation completed successfully." };
                 var bad = await Apply(new DismCheckFeature(s));
-                Assert.Equal(OperationStatus.Partial, bad.Status);
+                Assert.Equal(OperationStatus.Success, bad.Status); // the check worked; what it found is in the label
+                Assert.Equal("Problem found", bad.Label);
+                Assert.Equal(new[] { "REPAIR.DISM_RESTORE", "REPAIR.SFC" }, bad.FixWith);
             }
         }
 

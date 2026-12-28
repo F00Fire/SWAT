@@ -10,7 +10,24 @@ using SWAT.Core;
 
 namespace SWAT.Operations
 {
-    public enum ToolOutcome { Clean, Repaired, Unresolved, Failed, Unclassified }
+    /// <summary>Found = a check worked and found a problem. Unresolved = a repair couldn't fix everything.</summary>
+    public enum ToolOutcome { Clean, Repaired, Unresolved, Failed, Unclassified, Found }
+
+    public static class RepairTools
+    {
+        /// <summary>
+        /// The order repairs are listed and run in. The Windows image is repaired before the system files,
+        /// because the system file repair copies its replacements from that image (Microsoft's order).
+        /// </summary>
+        public static readonly string[] RunOrder =
+        {
+            RestorePointCreateFeature.FeatureId, DismCheckFeature.FeatureId, DismRestoreFeature.FeatureId, SfcFeature.FeatureId,
+            IconCacheFeature.FeatureId, FlushDnsFeature.FeatureId, NetworkResetFeature.FeatureId
+        };
+
+        /// <summary>The full repair offered by "Fix now": image first, then system files.</summary>
+        public static string[] FullRepair { get { return new[] { DismRestoreFeature.FeatureId, SfcFeature.FeatureId }; } }
+    }
 
     /// <summary>
     /// Runs one fixed built-in Windows tool (sfc, dism, ipconfig) and reports its real output.
@@ -38,6 +55,8 @@ namespace SWAT.Operations
         protected virtual string DurationNote { get { return null; } }
         protected virtual string Warning { get { return null; } }
         protected virtual string Explain(ToolOutcome o, int exit) { return null; }
+        /// <summary>Feature ids that would fix this outcome, or null.</summary>
+        protected virtual string[] FixFor(ToolOutcome o, IList<string> lines) { return null; }
 
         public override Task<DetectResult> DetectAsync(CancellationToken ct)
         {
@@ -103,6 +122,11 @@ namespace SWAT.Operations
                     res.Status = OperationStatus.Partial;
                     res.Message = text;
                     break;
+                case ToolOutcome.Found:
+                    res.Status = OperationStatus.Success;
+                    res.Label = "Problem found";
+                    res.Message = text;
+                    break;
                 case ToolOutcome.Failed:
                     res.Status = OperationStatus.Failed;
                     res.Message = text;
@@ -110,9 +134,10 @@ namespace SWAT.Operations
                 default:
                     res.Status = _exit == 0 ? OperationStatus.Success : OperationStatus.Failed;
                     res.Message = "The tool finished with exit code " + _exit
-                        + ". SWAT could not recognise the result text (it may be in another language). Read the output in the log.";
+                        + ". S.W.A.T. couldn't recognise the result text (it may be in another language). Click Show or hide details to read it.";
                     break;
             }
+            res.FixWith = FixFor(_outcome, copy);
             return res;
         }
 
@@ -133,12 +158,13 @@ namespace SWAT.Operations
     public sealed class SfcFeature : ToolFeature
     {
         public const string FeatureId = "REPAIR.SFC";
+        public const string DisplayName = "Repair Windows system files";
 
         public SfcFeature(FeatureServices s)
             : base(new FeatureMetadata
             {
                 Id = FeatureId, Category = FeatureCategory.Repairs, Kind = FeatureKind.Change,
-                Name = "System File Checker (SFC)",
+                Name = DisplayName,
                 Description = "Scan protected Windows files and repair damaged ones from the local cache.",
                 HelpText = "Runs the built-in 'sfc /scannow'. It can take 10 to 30 minutes. It cannot be stopped safely once started. "
                          + "Repairs cannot be individually undone. Never runs automatically.",
@@ -157,7 +183,8 @@ namespace SWAT.Operations
             if (Has(lines, "did not find any integrity violations")) return ToolOutcome.Clean;
             if (Has(lines, "successfully repaired")) return ToolOutcome.Repaired;
             if (Has(lines, "unable to fix")) return ToolOutcome.Unresolved;
-            if (Has(lines, "could not perform the requested operation") || Has(lines, "pending system repair")) return ToolOutcome.Failed;
+            if (Has(lines, "could not perform the requested operation") || Has(lines, "could not start the repair service")
+                || Has(lines, "system repair pending")) return ToolOutcome.Failed;
             return ToolOutcome.Unclassified;
         }
 
@@ -165,23 +192,29 @@ namespace SWAT.Operations
         {
             switch (o)
             {
-                case ToolOutcome.Clean: return "SFC finished and found no integrity violations.";
-                case ToolOutcome.Repaired: return "SFC found damaged files and repaired them. A restart is recommended.";
-                case ToolOutcome.Unresolved: return "SFC found damaged files it could not repair. Run 'Repair Windows image' (DISM), then run SFC again. Details: C:\\Windows\\Logs\\CBS\\CBS.log.";
-                default: return "SFC could not run (a repair may already be pending, or it needs a restart first).";
+                case ToolOutcome.Clean: return "No damaged system files were found.";
+                case ToolOutcome.Repaired: return "Damaged system files were found and repaired. Restart the PC to finish.";
+                case ToolOutcome.Unresolved: return "Some damaged system files couldn't be repaired yet. If the Windows Update repair has already run, restart the PC and run this again.";
+                default: return "Windows couldn't run this check. Restart the PC and try again.";
             }
+        }
+
+        protected override string[] FixFor(ToolOutcome o, IList<string> lines)
+        {
+            return o == ToolOutcome.Unresolved ? RepairTools.FullRepair : null;
         }
     }
 
     public sealed class DismCheckFeature : ToolFeature
     {
         public const string FeatureId = "REPAIR.DISM_CHECK";
+        public const string DisplayName = "Check Windows for damage";
 
         public DismCheckFeature(FeatureServices s)
             : base(new FeatureMetadata
             {
                 Id = FeatureId, Category = FeatureCategory.Repairs, Kind = FeatureKind.Change,
-                Name = "Check Windows image health (DISM)",
+                Name = DisplayName,
                 Description = "Ask Windows whether the component store has been flagged as damaged. Makes no repairs.",
                 HelpText = "Runs 'DISM /Online /Cleanup-Image /CheckHealth'. This is a quick, diagnostic check.",
                 Risk = RiskTier.Safe, Scope = ChangeScope.Machine, NeedsAdmin = true,
@@ -195,32 +228,45 @@ namespace SWAT.Operations
 
         protected override ToolOutcome Classify(int exit, IList<string> lines)
         {
+            _unrepairable = Unrepairable(lines);
             if (Has(lines, "No component store corruption detected")) return ToolOutcome.Clean;
-            if (Has(lines, "is repairable") || Has(lines, "is not repairable")) return ToolOutcome.Unresolved;
+            if (Has(lines, "is repairable") || _unrepairable) return ToolOutcome.Found;
             if (exit != 0 || Has(lines, "Error:")) return ToolOutcome.Failed;
             return ToolOutcome.Unclassified;
         }
+
+        private static bool Unrepairable(IList<string> lines) { return Has(lines, "is not repairable") || Has(lines, "cannot be repaired"); }
+
+        private bool _unrepairable;
 
         protected override string Explain(ToolOutcome o, int exit)
         {
             switch (o)
             {
-                case ToolOutcome.Clean: return "DISM found no component store corruption.";
-                case ToolOutcome.Unresolved: return "DISM reports the component store is damaged. Use 'Repair Windows image' next.";
-                default: return "DISM could not complete the check (exit code " + exit + ").";
+                case ToolOutcome.Clean: return "No damage found. Nothing needs repairing.";
+                case ToolOutcome.Found: return _unrepairable
+                    ? "Windows found damage it says it can't repair. Reinstalling Windows over itself (an in-place upgrade) can fix it and keeps your files."
+                    : "Windows found damage that it can repair. Nothing has been changed yet.";
+                default: return "Windows couldn't complete the check (code " + exit + "). Restart the PC and try again.";
             }
+        }
+
+        protected override string[] FixFor(ToolOutcome o, IList<string> lines)
+        {
+            return o == ToolOutcome.Found && !Unrepairable(lines) ? RepairTools.FullRepair : null;
         }
     }
 
     public sealed class DismRestoreFeature : ToolFeature
     {
         public const string FeatureId = "REPAIR.DISM_RESTORE";
+        public const string DisplayName = "Repair Windows using Windows Update";
 
         public DismRestoreFeature(FeatureServices s)
             : base(new FeatureMetadata
             {
                 Id = FeatureId, Category = FeatureCategory.Repairs, Kind = FeatureKind.Change,
-                Name = "Repair Windows image (DISM RestoreHealth)",
+                Name = DisplayName,
                 Description = "Repair the Windows component store. May download replacement files through Windows Update.",
                 HelpText = "Runs 'DISM /Online /Cleanup-Image /RestoreHealth'. Can take a long time and use the network. "
                          + "It cannot be stopped safely once started. Repairs are not individually reversible.",
@@ -236,7 +282,7 @@ namespace SWAT.Operations
 
         protected override ToolOutcome Classify(int exit, IList<string> lines)
         {
-            if (Has(lines, "restore operation completed successfully")) return ToolOutcome.Repaired;
+            if (Has(lines, "restore operation completed successfully") || Has(lines, "component store corruption was repaired")) return ToolOutcome.Repaired;
             if (exit != 0 || Has(lines, "Error:")) return ToolOutcome.Failed;
             return ToolOutcome.Unclassified;
         }
@@ -244,8 +290,8 @@ namespace SWAT.Operations
         protected override string Explain(ToolOutcome o, int exit)
         {
             return o == ToolOutcome.Repaired
-                ? "DISM reports the restore operation completed successfully."
-                : "DISM could not repair the image (exit code " + exit + "). It may need a network connection or a Windows Update source.";
+                ? "Windows finished repairing its system image."
+                : "Windows couldn't finish the repair (code " + exit + "). Check the internet connection, restart the PC and try again.";
         }
     }
 
@@ -257,7 +303,7 @@ namespace SWAT.Operations
             : base(new FeatureMetadata
             {
                 Id = FeatureId, Category = FeatureCategory.Repairs, Kind = FeatureKind.Change,
-                Name = "Flush DNS cache",
+                Name = "Clear the DNS cache",
                 Description = "Clear Windows' saved website address lookups. Useful after DNS or hosts-file changes.",
                 HelpText = "Runs 'ipconfig /flushdns'. Windows re-looks up addresses as needed, so the first visit to a site may be a fraction slower. "
                          + "This is not an internet speed boost. The cache rebuilds by itself and cannot be restored.",

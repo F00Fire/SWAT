@@ -46,6 +46,8 @@ namespace SWAT.Core
         [DataMember(Order = 20)] public string RestartNeeded { get; set; }
         [DataMember(Order = 21)] public string RevertedUtc { get; set; }
         [DataMember(Order = 22)] public string RevertBatchId { get; set; }
+        [DataMember(Order = 23)] public string Label { get; set; }
+        [DataMember(Order = 24)] public string[] FixWith { get; set; }
 
         [IgnoreDataMember]
         public OperationStatus StatusValue

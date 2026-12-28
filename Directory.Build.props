@@ -1,7 +1,7 @@
 <Project>
   <PropertyGroup>
     <!-- Build version: YYYY.MM.DD.N  (update date and revision for every release) -->
-    <Version>2026.12.28.5</Version>
+    <Version>2026.12.28.6</Version>
     <!-- Public version. The app shows "v1.0 (2026.12.28.5)". Change it for a new edition, not for every build. -->
     <ReleaseName>1.0</ReleaseName>
     <AssemblyVersion>$(Version)</AssemblyVersion>

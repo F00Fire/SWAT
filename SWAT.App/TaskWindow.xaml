@@ -23,6 +23,7 @@
                 <RowDefinition Height="Auto"/>
                 <RowDefinition Height="*"/>
             </Grid.RowDefinitions>
+            <StackPanel>
             <ItemsControl ItemsSource="{Binding Results}" Focusable="False">
                 <ItemsControl.ItemTemplate>
                     <DataTemplate>
@@ -38,6 +39,9 @@
                     </DataTemplate>
                 </ItemsControl.ItemTemplate>
             </ItemsControl>
+                <TextBlock Text="{Binding FixText}" TextWrapping="Wrap" Margin="0,2,0,4"
+                           Visibility="{Binding HasFix, Converter={StaticResource BoolToVis}}"/>
+            </StackPanel>
             <Button Grid.Row="1" Style="{StaticResource Link}" Content="Show or hide details" Command="{Binding ToggleOutputCommand}" HorizontalAlignment="Left" Margin="0,4,0,6"/>
             <TextBox Grid.Row="2" IsReadOnly="True" TextWrapping="Wrap" FontFamily="Consolas" FontSize="12" VerticalScrollBarVisibility="Auto"
                      Text="{Binding Output, Mode=OneWay}" TextChanged="Output_TextChanged" AutomationProperties.Name="Details"
@@ -46,8 +50,12 @@
         <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,14,0,0">
             <Button Content="Restart File Explorer" Command="{Binding RestartExplorerCommand}" Visibility="{Binding NeedsRestart, Converter={StaticResource BoolToVis}}"/>
             <Button Content="Cancel" Command="{Binding CancelCommand}" Visibility="{Binding IsRunning, Converter={StaticResource BoolToVis}}" MinWidth="90"/>
+            <Button Style="{StaticResource AccentButton}" Content="Fix now" Command="{Binding FixCommand}" MinWidth="110"
+                    Visibility="{Binding HasFix, Converter={StaticResource BoolToVis}}"/>
+            <Button Content="Close" Command="{Binding CloseCommand}" MinWidth="90" Margin="0"
+                    Visibility="{Binding ShowPlainClose, Converter={StaticResource BoolToVis}}"/>
             <Button Style="{StaticResource AccentButton}" Content="Close" Command="{Binding CloseCommand}" MinWidth="90" Margin="0"
-                    Visibility="{Binding IsDone, Converter={StaticResource BoolToVis}}"/>
+                    Visibility="{Binding ShowMainClose, Converter={StaticResource BoolToVis}}"/>
         </StackPanel>
     </Grid>
 </Window>

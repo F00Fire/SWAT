@@ -122,7 +122,7 @@ namespace SWAT.Core
                             var skipped = NewRecord(features[k]);
                             skipped.StatusValue = OperationStatus.Skipped;
                             skipped.Message = "Not run. A restore point could not be created (" + rec.Message
-                                + ") Nothing was changed. Run again and choose to continue without a restore point if you accept that.";
+                                + ") Nothing was changed. To go ahead without one, run it again and untick \"Stop if a restore point can't be made first\".";
                             batch.Operations.Add(skipped);
                         }
                         break;
@@ -199,6 +199,8 @@ namespace SWAT.Core
                     rec.After.Add(_registry.ReadValue(t));
 
                 rec.Message = apply.Message;
+                rec.Label = apply.Label;
+                rec.FixWith = apply.FixWith;
                 rec.TechnicalDetails = apply.TechnicalDetails;
                 rec.StatusValue = apply.Status;
                 if (apply.BytesAffected.HasValue)
@@ -220,6 +222,8 @@ namespace SWAT.Core
                     {
                         rec.StatusValue = OperationStatus.Failed;
                         rec.Message = "The change was attempted but could not be confirmed. " + verify.Message;
+                        rec.Label = null;
+                        rec.FixWith = null;
                     }
                     else if (apply.Status == OperationStatus.Success && f.Metadata.Restart != RestartType.None)
                     {

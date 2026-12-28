@@ -45,13 +45,20 @@ $null = [Windows.Devices.Bluetooth.BluetoothLEDevice, Windows.Devices.Bluetooth,
 $props = [System.Collections.Generic.List[string]]@('System.Devices.Aep.IsPaired')
 # PowerShell can't read a device's property bag, so ask the Bluetooth device itself whether it's connected.
 function Conn($id) {
-  try {
-    if ($id -like 'BluetoothLE#*') { $type = [Windows.Devices.Bluetooth.BluetoothLEDevice] } else { $type = [Windows.Devices.Bluetooth.BluetoothDevice] }
-    $x = Await ($type::FromIdAsync($id)) $type
-    if ($null -eq $x) { return 'Unknown' }
-    $s = $x.ConnectionStatus.ToString(); $x.Dispose()
-    if ($s -eq 'Disconnected') { 'No' } elseif ($s -eq 'Connected') { 'Yes' } else { 'Unknown' }
-  } catch { 'Unknown' }
+  # Windows sometimes doesn't answer the first time, so ask twice before giving up.
+  foreach ($attempt in 1, 2) {
+    try {
+      if ($id -like 'BluetoothLE#*') { $type = [Windows.Devices.Bluetooth.BluetoothLEDevice] } else { $type = [Windows.Devices.Bluetooth.BluetoothDevice] }
+      $x = Await ($type::FromIdAsync($id)) $type
+      if ($null -ne $x) {
+        $s = $x.ConnectionStatus.ToString(); $x.Dispose()
+        if ($s -eq 'Disconnected') { return 'No' }
+        if ($s -eq 'Connected') { return 'Yes' }
+      }
+    } catch { }
+    Start-Sleep -Milliseconds 700
+  }
+  'Unknown'
 }
 ";
 

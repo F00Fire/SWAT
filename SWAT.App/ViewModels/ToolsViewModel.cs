@@ -43,21 +43,21 @@ namespace SWAT.App.ViewModels
         private bool _checkingUpdates;
         private string _updatesStatus;
 
-        private static readonly string[] RepairIds = { RestorePointCreateFeature.FeatureId, DismCheckFeature.FeatureId, SfcFeature.FeatureId, DismRestoreFeature.FeatureId, IconCacheFeature.FeatureId, FlushDnsFeature.FeatureId, NetworkResetFeature.FeatureId };
-
         public ToolsViewModel(AppServices app)
         {
             _app = app;
             Action changed = () => CommandManager.InvalidateRequerySuggested();
+            Func<string, string, SelectableViewModel> repair = (id, detail) => new SelectableViewModel(id, _app.Feature(id).Metadata.Name, detail, changed);
+            // Listed in the order they run (RepairTools.RunOrder), except the restore point, which SWAT adds first by itself.
             Repairs = new ObservableCollection<SelectableViewModel>
             {
-                new SelectableViewModel(DismCheckFeature.FeatureId, "Check Windows for damage", "Quick check. Makes no changes. Usually under a minute.", changed),
-                new SelectableViewModel(SfcFeature.FeatureId, "Repair Windows system files", "Finds and replaces damaged Windows files. 10 to 30 minutes.", changed),
-                new SelectableViewModel(DismRestoreFeature.FeatureId, "Repair Windows using Windows Update", "Fixes deeper damage by downloading clean files. Up to an hour; needs internet.", changed),
-                new SelectableViewModel(IconCacheFeature.FeatureId, "Rebuild icons", "Fixes blank or wrong icons. No administrator permission needed.", changed),
-                new SelectableViewModel(FlushDnsFeature.FeatureId, "Clear the DNS cache", "Can help when websites won't load after a network change.", changed),
-                new SelectableViewModel(NetworkResetFeature.FeatureId, "Reset network settings", "Last resort for connection problems. Needs a restart; Wi-Fi and VPN may need setting up again.", changed),
-                new SelectableViewModel(RestorePointCreateFeature.FeatureId, "Create a restore point", "Saves a point you can return to. Added automatically before repairs.", changed)
+                repair(DismCheckFeature.FeatureId, "Quick check. Makes no changes. Usually under a minute."),
+                repair(DismRestoreFeature.FeatureId, "Fixes damage by downloading clean files. Up to an hour; needs internet."),
+                repair(SfcFeature.FeatureId, "Finds and replaces damaged Windows files. 10 to 30 minutes."),
+                repair(IconCacheFeature.FeatureId, "Fixes blank or wrong icons. No administrator permission needed."),
+                repair(FlushDnsFeature.FeatureId, "Can help when websites won't load after a network change."),
+                repair(NetworkResetFeature.FeatureId, "Last resort for connection problems. Needs a restart; Wi-Fi and VPN may need setting up again."),
+                repair(RestorePointCreateFeature.FeatureId, "Saves a point you can return to. Added automatically before repairs.")
             };
             Updates = new ObservableCollection<SelectableViewModel>();
             RunRepairsCommand = new RelayCommand(_ => RunRepairs(), _ => Repairs.Any(r => r.IsChecked));
@@ -125,14 +125,15 @@ namespace SWAT.App.ViewModels
         }
 
         // ---- Repairs: one selected batch -------------------------------------------------------------------------
-        private void RunRepairs()
+        private void RunRepairs() { Run(Repairs.Where(r => r.IsChecked).Select(r => r.Id).ToList()); }
+
+        private void Run(IList<string> ids)
         {
-            var picked = Repairs.Where(r => r.IsChecked).ToList();
-            var features = RepairIds.Where(id => picked.Any(p => p.Id == id)).Select(id => _app.Feature(id)).ToList();
+            var features = RepairTools.RunOrder.Where(ids.Contains).Select(id => _app.Feature(id)).ToList();
             bool altering = features.Any(f => f.Metadata.IsSystemAltering);
             bool includesRestore = features.Any(f => f.Metadata.Id == RestorePointCreateFeature.FeatureId);
 
-            var lines = picked.Select(p => p.Title).ToList();
+            var lines = features.Select(f => f.Metadata.Name).ToList();
             var warn = new List<string>();
             if (features.Any(f => !f.Metadata.CanInterrupt)) warn.Add("Repairs can't be stopped safely once they start.");
             if (features.Any(f => f.Metadata.Reversibility == Reversibility.None)) warn.Add("Repairs and cache clearing can't be undone.");
@@ -167,8 +168,11 @@ namespace SWAT.App.ViewModels
                 };
             }
 
-            Dialogs.Task(new TaskRunViewModel(_app, "Running tools", features, options));
+            var task = new TaskRunViewModel(_app, "Running tools", features, options);
+            Dialogs.Task(task);
             foreach (var r in Repairs) r.IsChecked = false;
+            // "Fix now" in the result window: run the fix it offered, with the same confirmation.
+            if (task.FixRequested != null) Run(task.FixRequested);
         }
 
         // ---- App updates ---------------------------------------------------------------------------------------
@@ -377,6 +381,7 @@ namespace SWAT.App.ViewModels
             Results = new ObservableCollection<TaskResultViewModel>();
             CancelCommand = new RelayCommand(_ => Cancel(), _ => _running && !_cancelRequested);
             CloseCommand = new RelayCommand(_ => { var h = RequestClose; if (h != null) h(); }, _ => !_running);
+            FixCommand = new RelayCommand(_ => { FixRequested = _fix; var h = RequestClose; if (h != null) h(); }, _ => !_running && HasFix);
             ToggleOutputCommand = new RelayCommand(_ => ShowOutput = !ShowOutput);
             RestartExplorerCommand = new RelayCommand(_ => ExplorerRestart.Ask(_app));
         }
@@ -389,13 +394,44 @@ namespace SWAT.App.ViewModels
         public ICommand ToggleOutputCommand { get; private set; }
         public ICommand RestartExplorerCommand { get; private set; }
 
-        public bool IsRunning { get { return _running; } private set { Set(ref _running, value); Raise("IsDone"); CommandManager.InvalidateRequerySuggested(); } }
+        public bool IsRunning { get { return _running; } private set { Set(ref _running, value); Raise("IsDone"); Raise("ShowPlainClose"); Raise("ShowMainClose"); CommandManager.InvalidateRequerySuggested(); } }
         public bool IsDone { get { return !_running; } }
         public string Status { get { return _status; } private set { Set(ref _status, value); } }
         public string Summary { get { return _summary; } private set { Set(ref _summary, value); } }
         public string Output { get { return _output.ToString(); } }
         public bool ShowOutput { get { return _showOutput; } set { Set(ref _showOutput, value); } }
         public bool NeedsRestart { get; private set; }
+
+        private string[] _fix = new string[0];
+        public ICommand FixCommand { get; private set; }
+        /// <summary>Set when the user clicked "Fix now"; the caller runs these after the window closes.</summary>
+        public string[] FixRequested { get; private set; }
+        public bool HasFix { get { return _fix.Length > 0; } }
+        public bool ShowPlainClose { get { return IsDone && HasFix; } }
+        public bool ShowMainClose { get { return IsDone && !HasFix; } }
+        public string FixText
+        {
+            get
+            {
+                return HasFix ? "Fix now runs " + string.Join(", then ", _fix.Select(id => "\"" + _app.Feature(id).Metadata.Name + "\""))
+                    + ". It needs internet, can take over an hour and can't be stopped once started." : null;
+            }
+        }
+
+        /// <summary>Fills the window from a finished run, and offers a fix when a result has one that didn't already succeed.</summary>
+        public void Show(BatchResult r)
+        {
+            foreach (var op in r.Operations)
+                Results.Add(new TaskResultViewModel { Name = op.FeatureName, Status = op.Label ?? Friendly(op.StatusValue), Message = op.Message });
+            NeedsRestart = r.Operations.Any(o => o.RestartNeeded == "Explorer" && o.StatusValue == OperationStatus.Success);
+            var ok = r.Operations.Count(o => o.StatusValue == OperationStatus.Success);
+            Summary = r.AdminDeclined ? "Administrator permission wasn't given, so nothing ran."
+                : ok == r.Operations.Count ? "Finished." : ok + " of " + r.Operations.Count + " finished successfully.";
+            if (r.Error != null) Summary += " " + r.Error;
+            var done = r.Operations.Where(o => o.StatusValue == OperationStatus.Success).Select(o => o.FeatureId).ToList();
+            _fix = r.Operations.Where(o => o.FixWith != null && o.FixWith.Length > 0 && !done.Contains(o.FixWith[0])).SelectMany(o => o.FixWith).Distinct().ToArray();
+            Raise("HasFix"); Raise("FixText"); Raise("ShowPlainClose"); Raise("ShowMainClose");
+        }
 
         public async Task StartAsync()
         {
@@ -417,13 +453,7 @@ namespace SWAT.App.ViewModels
             {
                 if (!_app.Os.GetOsInfo().IsElevated && _features.Any(f => f.Metadata.NeedsAdmin)) Status = "Waiting for administrator permission...";
                 var r = await _app.Executor.RunAsync(_features, _options, progress, _cts.Token);
-                foreach (var op in r.Operations)
-                    Results.Add(new TaskResultViewModel { Name = op.FeatureName, Status = Friendly(op.StatusValue), Message = op.Message });
-                NeedsRestart = r.Operations.Any(o => o.RestartNeeded == "Explorer" && o.StatusValue == OperationStatus.Success);
-                var ok = r.Operations.Count(o => o.StatusValue == OperationStatus.Success);
-                Summary = r.AdminDeclined ? "Administrator permission wasn't given, so nothing ran."
-                    : ok == r.Operations.Count ? "Finished." : ok + " of " + r.Operations.Count + " finished successfully.";
-                if (r.Error != null) Summary += " " + r.Error;
+                Show(r);
             }
             catch (Exception ex)
             {

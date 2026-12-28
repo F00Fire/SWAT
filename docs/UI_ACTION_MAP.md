@@ -15,7 +15,7 @@
 | CLEAN.WINUPDATE | Clean & Fix | Link | Opens Storage settings | No |
 | CLEAN.LARGE, CLEAN.DUPLICATES | Clean & Fix > "Review large and duplicate files..." window | Tick box | Move selected to Recycle Bin | No |
 | APP.BROKEN_SCAN / APP.BROKEN_REMOVE | Clean & Fix > Broken Installed Apps entries | Tick box | Remove selected listings (Undo link after) | No |
-| REPAIR.*, NET.FLUSHDNS, NET.RESET, SYS.RESTORE_CREATE | Tools > Fix Windows | Tick box | Run selected | No |
+| REPAIR.*, NET.FLUSHDNS, NET.RESET, SYS.RESTORE_CREATE | Tools > Fix Windows | Tick box | Run selected | Only "Fix now" in a result window, which runs the repair for what a check found |
 | REPAIR.UPDATE route, NET.DNS route | Tools > Fix Windows | Links | Opens Windows Settings | No |
 | APP.UPDATES / APP.UPGRADE | Tools > Apps > App updates | Check for updates, tick boxes | Update selected | No |
 | APP.UNINSTALL | Tools > Apps > Uninstall apps | Choose apps... picker | Uninstall selected | No |

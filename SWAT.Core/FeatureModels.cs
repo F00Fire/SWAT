@@ -100,6 +100,10 @@ namespace SWAT.Core
         public string Message { get; set; }
         public string TechnicalDetails { get; set; }
         public long? BytesAffected { get; set; }
+        /// <summary>Optional words shown in the result list instead of "Done" / "Partly done", for example "Problem found".</summary>
+        public string Label { get; set; }
+        /// <summary>Feature ids that fix what was found, main remedy first. The result window offers "Fix now" for them.</summary>
+        public string[] FixWith { get; set; }
         public List<SkippedItem> Skipped { get; } = new List<SkippedItem>();
     }
 

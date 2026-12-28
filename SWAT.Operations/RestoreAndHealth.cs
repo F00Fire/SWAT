@@ -75,11 +75,25 @@ namespace SWAT.Operations
                     Message = "Windows refused to create a restore point (code " + code + "). System Restore may be turned off."
                 });
             if (created == null)
+            {
+                // Windows makes at most one a day. If there's one from the last 24 hours, that one covers this run.
+                var recent = svc.List().Where(x => x.CreatedLocal > DateTime.Now.AddHours(-24)).OrderByDescending(x => x.Sequence).FirstOrDefault();
+                if (recent != null)
+                {
+                    _newSequence = recent.Sequence;
+                    return Task.FromResult(new ApplyResult
+                    {
+                        Status = OperationStatus.Success,
+                        Label = "Already have one",
+                        Message = "Windows allows one restore point a day and already made one at " + recent.CreatedLocal.ToString("g") + ", so no new one was needed. You can return to that one."
+                    });
+                }
                 return Task.FromResult(new ApplyResult
                 {
                     Status = OperationStatus.Failed,
                     Message = "Windows accepted the request but no new restore point exists. System Restore is probably off, or Windows limits it to one every 24 hours."
                 });
+            }
 
             _newSequence = created.Sequence;
             return Task.FromResult(new ApplyResult { Status = OperationStatus.Success, Message = "Restore point created (number " + created.Sequence + ")." });

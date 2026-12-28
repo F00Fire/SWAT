@@ -149,3 +149,10 @@ Tested by the owner on a Windows 10 PC on 2026-12-28: no problems found.
 | L4 | Keyboard only: reach the tabs, switches, tick boxes and "i" buttons | Each can be reached and used |
 | L5 | Turn on a Windows contrast theme | All text and controls are visible |
 | L6 | Narrator on My Preferences | Each switch and "i" button is read with the setting's name |
+
+## M. Fix Windows results (v1.0)
+| # | Check | Expected |
+|---|---|---|
+| M1 | Check Windows for damage on a PC with a repairable image | "Problem found", with a Fix now button |
+| M2 | Click Fix now | Confirmation lists the image repair, then the system file repair; both run |
+| M3 | Run a second repair the same day | Restore point shows "Already have one" and the repair runs |

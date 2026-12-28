@@ -2,6 +2,15 @@
 
 Versions are shown as `v1.0 (YYYY.MM.DD.N)`: the public version, then the build number (build date plus same-day revision). Both are set in `Directory.Build.props`.
 
+## v1.0 (2026.12.28.6)
+Fixes to **Tools > Fix Windows**.
+
+- When a check finds damage S.W.A.T. can repair, the result has a **Fix now** button that runs the repairs in the right order.
+- The check now says **Problem found** instead of "Partly done".
+- The Windows image is repaired before the system files, which is Microsoft's order.
+- Results use the same names as the Tools page.
+- A restore point already made that day no longer stops a second repair.
+
 ## v1.0 (2026.12.28.5)
 First public release.
 

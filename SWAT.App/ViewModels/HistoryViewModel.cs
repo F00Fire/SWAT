@@ -21,7 +21,8 @@ namespace SWAT.App.ViewModels
         {
             get
             {
-                var s = Entry.Batch.Kind == "Rollback" ? "Undo: " + Entry.Operation.Status : Entry.Operation.Status;
+                var shown = Entry.Operation.Label ?? Entry.Operation.Status;
+                var s = Entry.Batch.Kind == "Rollback" ? "Undo: " + shown : shown;
                 return Entry.Operation.IsReverted ? s + " (undone)" : s;
             }
         }
