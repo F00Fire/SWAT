@@ -66,7 +66,8 @@ namespace SWAT.App.ViewModels
             UninstallCommand = new AsyncRelayCommand(_ => UninstallAsync());
             BloatCommand = new AsyncRelayCommand(_ => RemoveBloatAsync());
             TroubleshootCommand = new RelayCommand(_ => ExternalLauncher.Open("ms-settings:troubleshoot", _app.Log));
-            DnsSettingsCommand = new RelayCommand(_ => ExternalLauncher.Open("ms-settings:network-advancedsettings", _app.Log));
+            DnsSettingsCommand = new RelayCommand(_ => ExternalLauncher.Open(
+                _app.Os.GetOsInfo().IsWindows11 ? "ms-settings:network-advancedsettings" : "ms-settings:network-status", _app.Log));
             _reminder = MakeInfo("Monthly check-up reminder", "Opens S.W.A.T. every four weeks so you remember to clean up. It never cleans by itself.", "Turn on", ToggleReminderAsync);
 
             Info = new ObservableCollection<InfoToolViewModel>

@@ -2,7 +2,7 @@
 
 Key: **Done** = real handler, support gating, UI in its one location, verification, error handling and automated tests. **Done (Settings route)** = SWAT shows state and opens the official Windows page because there is no verified supported method. **Partial** / **Missing** / **Blocked** / **Unverified** as in spec section 11.
 
-"Real PC" = exercised read-only on the development PC (Windows 11 Home, build 26300.10251, x64, standard user). No feature has been run on 25H2/26H2 Pro, in a VM, or as a different admin account. Everything that **changes** Windows is therefore **Unverified on the target matrix** even where marked Done; see `TEST_PLAN.md`.
+"Real PC" = exercised read-only on the development PC (Windows 11 Home, build 26300.10251, x64, standard user). No feature has been run on 25H2/26H2 Pro, in a VM, or as a different admin account. Everything that **changes** Windows is therefore **Unverified on the target matrix** even where marked Done; see `TEST_PLAN.md`. Windows 10 22H2 support (2026.12.28.3) is covered by tests with a simulated build and has not been run on a real Windows 10 PC.
 
 Automated tests: `dotnet test SWAT.Tests` → 151 passed, 0 failed.
 

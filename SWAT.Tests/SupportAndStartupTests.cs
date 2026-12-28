@@ -22,7 +22,9 @@ namespace SWAT.Tests
         [InlineData(26100, "Professional", SupportLevel.Untested)]
         [InlineData(28000, "Professional", SupportLevel.Untested)]
         [InlineData(26200, "Enterprise", SupportLevel.Untested)]
-        [InlineData(19045, "Professional", SupportLevel.Unsupported)]
+        [InlineData(19045, "Professional", SupportLevel.Untested)]
+        [InlineData(19045, "Core", SupportLevel.Untested)]
+        [InlineData(19044, "Professional", SupportLevel.Unsupported)]
         public void Overall_support_level_depends_on_build_and_edition(int build, string edition, SupportLevel expected)
         {
             Assert.Equal(expected, SupportEvaluator.AssessOs(Os(build, edition)).Level);

@@ -378,14 +378,16 @@ namespace SWAT.Operations
             var build = s.Os.GetOsInfo().Build;
             var searchOptions = new List<DwordOption> { new DwordOption("hidden", "Hidden", 0), new DwordOption("icon", "Search icon", 1), new DwordOption("box", "Search box", 2) };
             if (build >= 26100) searchOptions.Add(new DwordOption("iconlabel", "Search icon and label", 3));
+            var win11 = build >= WindowsBuild.Windows11;
+            const string IfUnchanged = " If nothing changes, restart File Explorer or sign out.";
             yield return new DwordPreference("EXP.TASKBAR_SEARCH", PreferenceGroups.Appearance, FeatureCategory.ExplorerUi,
                 "Search on the taskbar", "How search appears next to the Start button.",
-                "The same setting as Settings > Personalisation > Taskbar > Search.",
+                win11 ? "The same setting as Settings > Personalisation > Taskbar > Search." : "The same setting as right-clicking the taskbar > Search." + IfUnchanged,
                 s, new RegistryTarget(RegHive.CurrentUser, @"Software\Microsoft\Windows\CurrentVersion\Search", "SearchboxTaskbarMode"),
                 searchOptions.ToArray(), null, false);
             yield return new DwordPreference("EXP.TASKVIEW", PreferenceGroups.Appearance, FeatureCategory.ExplorerUi,
                 "Show the Task view button", "The button for switching between windows and desktops.",
-                "The same setting as Settings > Personalisation > Taskbar > Task view.",
+                win11 ? "The same setting as Settings > Personalisation > Taskbar > Task view." : "The same setting as right-clicking the taskbar > Show Task View button." + IfUnchanged,
                 s, new RegistryTarget(RegHive.CurrentUser, Adv, "ShowTaskViewButton"),
                 new[] { new DwordOption("on", "On", 1), new DwordOption("off", "Off", 0) }, "on", true);
             yield return new ThemePreference(s);

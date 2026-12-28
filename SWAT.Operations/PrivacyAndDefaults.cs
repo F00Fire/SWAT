@@ -196,7 +196,7 @@ namespace SWAT.Operations
                 HelpText = "Sets the Windows 11 taskbar alignment for your account. If the taskbar does not change straight away, restart Explorer or sign out. "
                          + "Other Start and taskbar options are changed in Windows Settings (use the button).",
                 Risk = RiskTier.Moderate, Scope = ChangeScope.CurrentUser, Reversibility = Reversibility.Full,
-                MinBuild = 22000, Restart = RestartType.Explorer,
+                MinBuild = WindowsBuild.Windows11, Restart = RestartType.Explorer,
                 SearchTerms = new[] { "taskbar", "start button", "left", "center", "centre", "alignment" }
             }, s, new RegistryTarget(RegHive.CurrentUser, @"Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced", "TaskbarAl"), 0)
         { }
@@ -270,7 +270,7 @@ namespace SWAT.Operations
             {
                 Id = "PRIV.START_WEB", Category = FeatureCategory.Privacy, Name = "Web results in Start and Search",
                 Description = "Open the Windows search settings. SWAT makes no change here.",
-                HelpText = "There is no verified, supported setting for turning off web results that works on every Windows 11 build, so SWAT does not change a registry guess. "
+                HelpText = "There is no verified, supported setting for turning off web results that works on every Windows build, so SWAT does not change a registry guess. "
                          + "Use Windows Settings for the options your build offers."
             }, s, "ms-settings:search-permissions", "Open Search permissions", (r, svc) =>
             {

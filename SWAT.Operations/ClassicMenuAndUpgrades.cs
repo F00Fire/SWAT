@@ -27,7 +27,7 @@ namespace SWAT.Operations
             {
                 Id = FeatureId, Category = FeatureCategory.ExplorerUi, Kind = FeatureKind.Change,
                 Name = "Use classic right-click menu", Risk = RiskTier.Moderate, Scope = ChangeScope.CurrentUser,
-                Reversibility = Reversibility.Full, Restart = RestartType.Explorer, MinBuild = 22000
+                Reversibility = Reversibility.Full, Restart = RestartType.Explorer, MinBuild = WindowsBuild.Windows11
             }, s)
         {
             _on = on;
@@ -138,7 +138,7 @@ namespace SWAT.Operations
         {
             var st = new PreferenceState();
             var os = _s.Os.GetOsInfo();
-            if (os.Build < 22000)
+            if (os.Build < WindowsBuild.Windows11)
             {
                 st.Availability = Availability.UnsupportedBuild;
                 st.Reason = "Not available on this Windows version.";

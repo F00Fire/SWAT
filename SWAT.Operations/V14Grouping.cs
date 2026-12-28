@@ -74,7 +74,7 @@ namespace SWAT.Operations
             : base(new FeatureMetadata
             {
                 Id = FeatureId, Category = FeatureCategory.ExplorerUi, Kind = FeatureKind.Change, Name = "Never group files in folders",
-                Risk = RiskTier.Moderate, Scope = ChangeScope.CurrentUser, Reversibility = Reversibility.Full, Restart = RestartType.Explorer, MinBuild = 22000
+                Risk = RiskTier.Moderate, Scope = ChangeScope.CurrentUser, Reversibility = Reversibility.Full, Restart = RestartType.Explorer
             }, s)
         {
             _stop = stopGrouping;
@@ -201,7 +201,7 @@ namespace SWAT.Operations
         {
             var st = new PreferenceState();
             var os = _s.Os.GetOsInfo();
-            if (os.Build < 22000) { st.Availability = Availability.UnsupportedBuild; st.Reason = "Not available on this Windows version."; return Task.FromResult(st); }
+            if (os.Build < WindowsBuild.Windows10) { st.Availability = Availability.UnsupportedBuild; st.Reason = "Not available on this Windows version."; return Task.FromResult(st); }
             try
             {
                 bool truncated;

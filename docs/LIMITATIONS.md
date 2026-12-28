@@ -80,3 +80,9 @@ Rule from the spec: say what SWAT can inspect, what it changed, what it could no
 - **Saved logins:** only Windows logins for servers and PCs are listed (the "Windows credentials" in Credential Manager). Website and app sign-ins are left alone.
 - **Saved logins:** after one is removed, Windows first tries your own sign-in on that server. If the server refuses it, the password box can say "incorrect" before you type anything. Type that server's username and password and tick "Remember my credentials".
 - **Saved logins:** if Windows keeps using the old login after removal, sign out and back in.
+
+## Windows 10 (2026.12.28.3)
+- Supported: Windows 10 version 22H2, Home and Pro, 64-bit. Older releases are reported as not supported. The app is x64, so it cannot run on 32-bit Windows 10 or Windows 10 on ARM.
+- Microsoft ended normal support for Windows 10 on 14 October 2025. Home users can get security updates until 12 October 2027.
+- Taskbar search and Task view changes may need File Explorer restarted, or a sign-out.
+- The list of optional preinstalled apps is the same as on Windows 11, so Windows 10-only extras such as Paint 3D are not offered.

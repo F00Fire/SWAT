@@ -22,7 +22,9 @@ namespace SWAT.Operations
     /// <summary>A Windows Settings page offered under a preference group for things SWAT does not change itself.</summary>
     public sealed class SettingsLink
     {
-        public SettingsLink(string group, string text, string uri) { Group = group; Text = text; Uri = uri; }
+        public SettingsLink(string group, string text, string uri, int minBuild = 0) { Group = group; Text = text; Uri = uri; MinBuild = minBuild; }
+        /// <summary>The link is hidden on Windows builds older than this.</summary>
+        public int MinBuild { get; private set; }
         public string Group { get; private set; }
         public string Text { get; private set; }
         public string Uri { get; private set; }
@@ -67,7 +69,7 @@ namespace SWAT.Operations
 
         public DwordPreference(string id, string group, FeatureCategory category, string title, string description, string moreInfo,
             FeatureServices s, RegistryTarget target, DwordOption[] options, string absentKey, bool isToggle,
-            Func<FeatureServices, string> policy = null, string sideEffect = null, RestartType restart = RestartType.None, int minBuild = 22000)
+            Func<FeatureServices, string> policy = null, string sideEffect = null, RestartType restart = RestartType.None, int minBuild = WindowsBuild.Windows10)
         {
             Id = id; Group = group; Title = title; Description = description; MoreInfo = moreInfo;
             _category = category; _s = s; _target = target; _options = options; _absentKey = absentKey;
@@ -343,6 +345,8 @@ namespace SWAT.Operations
         /// <summary>The fixed list of preferences. Startup apps are added separately because they differ per PC.</summary>
         public static List<IPreference> CreateStatic(FeatureServices s, Func<string, bool?> classicMenuVerdict = null, Func<string, bool?> groupingVerdict = null)
         {
+            // Windows 10 calls File Explorer's start page "Quick access"; Windows 11 calls it "Home". Same setting.
+            var explorerHome = s.Os.GetOsInfo().IsWindows11 ? "Home" : "Quick access";
             Func<FeatureServices, string> folderPolicy = svc => ExplorerPolicy.FolderOptions(svc.Registry);
             Func<FeatureServices, string> adsPolicy = svc =>
                 svc.Registry.ReadValue(new RegistryTarget(RegHive.LocalMachine, @"SOFTWARE\Policies\Microsoft\Windows\AdvertisingInfo", "DisabledByGroupPolicy")).AsInt() == 1
@@ -355,7 +359,7 @@ namespace SWAT.Operations
                     "Changes the Windows 11 taskbar alignment for your account. The taskbar usually moves straight away; if it doesn't, SWAT can restart File Explorer for you when you ask.",
                     s, new RegistryTarget(RegHive.CurrentUser, Advanced, "TaskbarAl"),
                     new[] { new DwordOption("center", "Centred", 1), new DwordOption("left", "Left", 0) }, "center", false,
-                    null, "The taskbar may need File Explorer to restart before it moves.", RestartType.Explorer),
+                    null, "The taskbar may need File Explorer to restart before it moves.", RestartType.Explorer, WindowsBuild.Windows11),
 
                 new ClassicMenuPreference(s, classicMenuVerdict),
 
@@ -377,7 +381,7 @@ namespace SWAT.Operations
                     "File Explorer opens to", "The first page you see when you open File Explorer.",
                     "Changes File Explorer's 'Open File Explorer to' option for your account.",
                     s, new RegistryTarget(RegHive.CurrentUser, Advanced, "LaunchTo"),
-                    new[] { new DwordOption("home", "Home", 2), new DwordOption("thispc", "This PC", 1) }, "home", false,
+                    new[] { new DwordOption("home", explorerHome, 2), new DwordOption("thispc", "This PC", 1) }, "home", false,
                     folderPolicy),
 
                 new DwordPreference("PRIV.AD_ID", PreferenceGroups.Privacy, FeatureCategory.Privacy,
@@ -414,7 +418,7 @@ namespace SWAT.Operations
             new SettingsLink(PreferenceGroups.Privacy, "Optional diagnostic data", "ms-settings:privacy-feedback"),
             new SettingsLink(PreferenceGroups.Privacy, "Web results in search", "ms-settings:search-permissions"),
             new SettingsLink(PreferenceGroups.Privacy, "Camera, microphone and location", "ms-settings:privacy"),
-            new SettingsLink(PreferenceGroups.Privacy, "Recall and AI features", "ms-settings:privacy"),
+            new SettingsLink(PreferenceGroups.Privacy, "Recall and AI features", "ms-settings:privacy", WindowsBuild.Windows11),
             new SettingsLink(PreferenceGroups.Privacy, "Activity history", "ms-settings:privacy-activityhistory"),
             new SettingsLink(PreferenceGroups.Startup, "All startup apps in Windows", "ms-settings:startupapps")
         };

@@ -10,7 +10,7 @@
     dist\SWAT-<version>.zip               the folder above, zipped for download
     dist\SWAT-<version>-source.zip        source archive (no bin/obj/dist/.git)
 
-  Requirements: .NET SDK 8 (or newer) and Windows 11 / Windows 10 with .NET Framework 4.8.1.
+  Requirements: .NET SDK 8 (or newer) and Windows 11 or Windows 10 22H2 (.NET Framework 4.8 is built in).
   Nothing is signed. Sign SWAT.exe with your code-signing certificate before public distribution.
 #>
 param(
@@ -34,7 +34,7 @@ try {
         if ($LASTEXITCODE -ne 0) { throw 'Tests failed. Release not produced.' }
     }
 
-    $exe = Join-Path $PSScriptRoot 'SWAT.App\bin\Release\net481\SWAT.exe'
+    $exe = Join-Path $PSScriptRoot 'SWAT.App\bin\Release\net48\SWAT.exe'
     if (-not (Test-Path $exe)) { throw "Missing $exe" }
 
     $dist = Join-Path $PSScriptRoot 'dist'

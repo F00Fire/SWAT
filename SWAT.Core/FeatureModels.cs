@@ -19,7 +19,8 @@ namespace SWAT.Core
         public RiskTier Risk { get; set; }
         public ChangeScope Scope { get; set; } = ChangeScope.CurrentUser;
         public EditionClass SupportedEditions { get; set; } = EditionClass.HomeAndPro;
-        public int MinBuild { get; set; } = 22000;
+        /// <summary>Set to <see cref="WindowsBuild.Windows11"/> for anything Windows 10 doesn't have.</summary>
+        public int MinBuild { get; set; } = WindowsBuild.Windows10;
         /// <summary>0 means no upper limit.</summary>
         public int MaxBuild { get; set; }
         public bool NeedsAdmin { get; set; }

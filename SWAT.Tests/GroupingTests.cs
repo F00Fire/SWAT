@@ -99,7 +99,9 @@ namespace SWAT.Tests
                 var failed = new GroupingPreference(h.Services, b => false);
                 Assert.Equal(Availability.UnsupportedBuild, (await failed.DetectAsync(CancellationToken.None)).Availability);
 
-                h.Os.Info.Build = 19045;
+                h.Os.Info.Build = 19045; // Windows 10 22H2
+                Assert.Equal(Availability.Available, (await new GroupingPreference(h.Services, b => null).DetectAsync(CancellationToken.None)).Availability);
+                h.Os.Info.Build = 19044;
                 Assert.Equal(Availability.UnsupportedBuild, (await new GroupingPreference(h.Services, b => null).DetectAsync(CancellationToken.None)).Availability);
             }
         }

@@ -3,6 +3,14 @@ using System.Collections.Generic;
 
 namespace SWAT.Core
 {
+    /// <summary>The oldest build SWAT supports on each Windows generation.</summary>
+    public static class WindowsBuild
+    {
+        /// <summary>Windows 10 version 22H2, the final Windows 10 release.</summary>
+        public const int Windows10 = 19045;
+        public const int Windows11 = 22000;
+    }
+
     public sealed class OsInfo
     {
         public string ProductName { get; set; }
@@ -17,7 +25,7 @@ namespace SWAT.Core
         public List<string> Gpus { get; } = new List<string>();
         public TimeSpan Uptime { get; set; }
 
-        public bool IsWindows11 { get { return Build >= 22000; } }
+        public bool IsWindows11 { get { return Build >= WindowsBuild.Windows11; } }
 
         public EditionClass Edition
         {
@@ -81,27 +89,33 @@ namespace SWAT.Core
         public static SupportAssessment AssessOs(OsInfo os)
         {
             var a = new SupportAssessment();
-            if (!os.IsWindows11)
+            if (os.Build < WindowsBuild.Windows10)
             {
                 a.Level = SupportLevel.Unsupported;
-                a.Headline = "This version of Windows is not supported. S.W.A.T. is built for Windows 11.";
+                a.Headline = "This version of Windows is not supported. S.W.A.T. needs Windows 10 version 22H2 or Windows 11.";
                 return a;
             }
 
             a.Level = SupportLevel.Supported;
             a.Headline = "Supported: Windows 11 build " + os.BuildString;
 
-            if (os.Build < SupportedMinBuild)
+            if (!os.IsWindows11)
             {
                 a.Level = SupportLevel.Untested;
-                a.Headline = "Untested Windows build " + os.BuildString + ". Supported builds are 25H2 (26200) and later in the 26xxx line.";
+                a.Headline = "Windows 10 support is new and not fully tested yet (build " + os.BuildString + ").";
+                a.Notes.Add("Settings that only exist in Windows 11 are hidden.");
+            }
+            else if (os.Build < SupportedMinBuild)
+            {
+                a.Level = SupportLevel.Untested;
+                a.Headline = "S.W.A.T. hasn't been tested on this Windows 11 version yet (build " + os.BuildString + ").";
                 a.Notes.Add("Features may work, but this build is not part of the supported test matrix.");
             }
             else if (os.Build >= SupportedMaxBuildExclusive)
             {
                 a.Level = SupportLevel.Untested;
-                a.Headline = "Newer than tested: Windows build " + os.BuildString + ".";
-                a.Notes.Add("This build is newer than the tested range; every feature still checks the build before it is offered.");
+                a.Headline = "S.W.A.T. hasn't been tested on this newer Windows version yet (build " + os.BuildString + ").";
+                a.Notes.Add("Every feature still checks the build before it is offered.");
             }
 
             if (os.Edition == EditionClass.Other)

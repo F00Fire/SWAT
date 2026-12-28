@@ -1,6 +1,6 @@
 # S.W.A.T. - Simple Windows Administration Toolkit
 
-A small, portable Windows 11 utility to inspect, clean and customise a PC safely. One EXE, no installer, no account, no ads, no telemetry.
+A small, portable Windows 10 and 11 utility to inspect, clean and customise a PC safely. One EXE, no installer, no account, no ads, no telemetry.
 
 - Website / downloads: https://andrewcheyne.com/downloads/
 - Current version: see `Directory.Build.props` (format `YYYY.MM.DD.N`). It is shown in the app title area, sidebar and About page.
@@ -10,14 +10,14 @@ A small, portable Windows 11 utility to inspect, clean and customise a PC safely
 
 | To run | To build |
 |---|---|
-| Windows 11 Home or Pro, x64 (25H2 and later is the supported line). .NET Framework 4.8.1 is already part of Windows 11. | .NET SDK 8 or newer (`dotnet --version`). Internet access on first build to restore NuGet packages (Costura.Fody, xUnit). Visual Studio 2022 is optional. |
+| Windows 11, or Windows 10 version 22H2. Home or Pro, 64-bit (x64). .NET Framework 4.8 is already part of both. | .NET SDK 8 or newer (`dotnet --version`). Internet access on first build to restore NuGet packages (Costura.Fody, xUnit). Visual Studio 2022 is optional. |
 
 ## Build and run
 
 ```powershell
 # from the repository root
 dotnet build SWAT.sln -c Release
-.\SWAT.App\bin\Release\net481\SWAT.exe
+.\SWAT.App\bin\Release\net48\SWAT.exe
 ```
 
 `SWAT.exe` is the whole application. The SWAT assemblies are embedded in it at build time, so you can copy that one file anywhere and run it. Visual Studio: open `SWAT.sln`, set `SWAT.App` as the startup project, press F5.
@@ -28,7 +28,7 @@ dotnet build SWAT.sln -c Release
 dotnet test SWAT.Tests
 ```
 
-245 tests. Most use fakes for the registry, OS and files. `WindowsIntegrationTests` use the real Windows adapters, writing only to a scratch key `HKCU\Software\SWAT.Tests\<guid>` that is deleted afterwards. The temp-cleanup tests create and delete folders under your temp directory. No test changes a real Windows setting.
+259 tests. Most use fakes for the registry, OS and files. `WindowsIntegrationTests` use the real Windows adapters, writing only to a scratch key `HKCU\Software\SWAT.Tests\<guid>` that is deleted afterwards. The temp-cleanup tests create and delete folders under your temp directory. No test changes a real Windows setting.
 
 ## Create the release package
 

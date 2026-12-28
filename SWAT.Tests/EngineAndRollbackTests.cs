@@ -168,7 +168,7 @@ namespace SWAT.Tests
         {
             using (var h = new TestHarness())
             {
-                h.Os.Info.Build = 19045; // Windows 10
+                h.Os.Info.Build = 19044; // older than Windows 10 22H2
                 h.Registry.SeedDword(HideExt, 1);
                 var entry = await RunOne(h, new ShowFileExtensionsFeature(h.Services));
                 Assert.Equal(OperationStatus.Skipped, entry.Operation.StatusValue);

@@ -301,6 +301,7 @@ namespace SWAT.App.ViewModels
 
                 _rows.Clear();
                 Groups.Clear();
+                var build = _app.Os.GetOsInfo().Build;
                 foreach (var name in PreferenceGroups.Order)
                 {
                     var g = new PreferenceGroupViewModel { Name = name };
@@ -308,12 +309,14 @@ namespace SWAT.App.ViewModels
                     foreach (var t in loaded.Where(x => x.Item1.Group == name))
                     {
                         // Hide preferences this Windows version can't use at all; keep ones that are only blocked for a reason worth explaining.
-                        if (t.Item2.Availability == Availability.UnsupportedBuild && t.Item1.Id != ClassicMenuFeature.FeatureId) continue;
+                        // Windows 10 already has the classic right-click menu, so that row is never shown there.
+                        if (t.Item2.Availability == Availability.UnsupportedBuild
+                            && !(t.Item1.Id == ClassicMenuFeature.FeatureId && build >= WindowsBuild.Windows11)) continue;
                         var row = new PreferenceRowViewModel(t.Item1, t.Item2, _app.Preferences.Get(t.Item1.Id), OnRowChanged, _app.Log);
                         _rows.Add(row);
                         g.Rows.Add(row);
                     }
-                    foreach (var l in PreferenceCatalog.Links.Where(x => x.Group == name)) g.Links.Add(new LinkViewModel(l.Text, l.Uri, _app.Log));
+                    foreach (var l in PreferenceCatalog.Links.Where(x => x.Group == name && build >= x.MinBuild)) g.Links.Add(new LinkViewModel(l.Text, l.Uri, _app.Log));
                     if (g.Rows.Count > 0 || g.HasLinks || g.ShowEmpty) Groups.Add(g);
                 }
             }

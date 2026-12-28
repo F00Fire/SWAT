@@ -124,3 +124,17 @@ Read-only adapter checks (Store apps, tasks, power plans, services, permissions,
 | J10 | Tick one server, Remove selected | Only that login goes; other servers stay connected; opening that server asks for the password again |
 | J11 | Same with a file open on that server | The file is not closed; the message says it's still connected |
 | J8 | Remove... a drive | Confirmation shows the path; the drive leaves File Explorer and doesn't come back after a restart; saved login deleted only if no other drive uses that server |
+
+## K. Windows 10 22H2 (Home or Pro PC)
+| # | Check | Expected |
+|---|---|---|
+| K1 | Run SWAT.exe | Starts without asking to install .NET; a note says Windows 10 support is new |
+| K2 | My Preferences | No classic right-click menu, taskbar icons or Start recommendations rows; no Recall link; "File Explorer opens to" offers Quick access |
+| K3 | Change Show file extensions and Colour mode, then Apply My Preferences | Both change; History can undo them |
+| K4 | Change Search on the taskbar and Task view, then Apply | The taskbar changes (restart File Explorer if it does not) |
+| K5 | Never group files in folders, Apply, restart File Explorer | Folders stop grouping; answer "No, undo it" if not |
+| K6 | Clean & Fix: clean temporary files and a browser cache | Sizes are shown, then cleared |
+| K7 | Tools > Fix Windows: Clear the DNS cache and Create a restore point | One administrator prompt; each succeeds or explains why not |
+| K8 | Tools > Network and connection tools: Bluetooth, Saved network logins, Mapped network drives | Each lists what Windows has |
+| K9 | LAN speed test with a Windows 11 PC | Finds the other PC; both show the same grade |
+| K10 | Tools > Change DNS servers | The network status page opens |
