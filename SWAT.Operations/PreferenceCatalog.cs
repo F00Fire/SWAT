@@ -232,7 +232,13 @@ namespace SWAT.Operations
 
         public string Id { get { return IdFor(_entry); } }
         public string Group { get { return PreferenceGroups.Startup; } }
-        public string Title { get { return _entry.Name; } }
+        public string Title { get { return FriendlyName(_entry.Name); } }
+        public static string FriendlyName(string name)
+        {
+            if (name.Length > 13 && name.StartsWith("electron.app.", StringComparison.OrdinalIgnoreCase)) name = name.Substring(13);
+            if (System.Text.RegularExpressions.Regex.IsMatch(name, "^MicrosoftEdgeAutoLaunch_[0-9A-Fa-f]+$")) return "Microsoft Edge (background start)";
+            return name;
+        }
         public string Description
         {
             get { return string.IsNullOrEmpty(_entry.Publisher) ? "Starts when you sign in" : _entry.Publisher; }
@@ -401,7 +407,7 @@ namespace SWAT.Operations
             return reader.Read(ct)
                 .Where(e => e.IsCurrentUser && (e.State == "Enabled" || e.State == "Disabled"))
                 .GroupBy(StartupAppPreference.IdFor).Select(g => g.First())
-                .OrderBy(e => e.Name, StringComparer.CurrentCultureIgnoreCase)
+                .OrderBy(e => StartupAppPreference.FriendlyName(e.Name), StringComparer.CurrentCultureIgnoreCase)
                 .Select(e => (IPreference)new StartupAppPreference(s, reader, e)).ToList();
         }
 

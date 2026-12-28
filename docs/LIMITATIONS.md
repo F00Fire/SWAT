@@ -67,7 +67,8 @@ Rule from the spec: say what SWAT can inspect, what it changed, what it could no
 - The 4-number PIN only pairs the two PCs. It is short on purpose, so someone on the same network could in theory guess it; that is why the wait ends after 3 wrong PINs, stops after one test or 3 minutes, and carries only random test data. Nothing is encrypted and nothing but test data is sent.
 - Finding by PIN uses a UDP broadcast. Some routers (guest Wi-Fi, "AP isolation") and VLANs block it or block PC-to-PC traffic altogether; then typing the address shown on the waiting PC may also fail, and the result will say it couldn't reach the PC.
 - One TCP stream for 5 seconds each way. That fills a 1 Gbit/s link but can read low on 10 Gbit/s links. Wi-Fi results vary a lot from second to second.
-- If this PC has several adapters (for example WSL or VPN), the one that reaches your router is used for the address shown.- **Dedicated test server:** open to any PC on the local network with no PIN, so anyone on that network can run a test against it while it's ticked. It stays on only while the LAN window is open and ticked. Up to 20 PCs can wait (2 per PC); each waits at most 10 minutes. It only sends random test data.
+- If this PC has several adapters (for example WSL or VPN), the one that reaches your router is used for the address shown.
+- **Dedicated test server:** open to any PC on the local network with no PIN, so anyone on that network can run a test against it while it's ticked. It stays on only while the LAN window is open and ticked. Up to 20 PCs can wait (2 per PC); each waits at most 10 minutes. It only sends random test data.
 - The server list comes from a broadcast, so servers behind other routers, VLANs or "AP isolation" won't appear.
 
 ## Network and connection tools (2026.12.28.1)

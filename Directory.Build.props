@@ -1,7 +1,7 @@
 <Project>
   <PropertyGroup>
     <!-- Release version: YYYY.MM.DD.N  (update date and revision for every release) -->
-    <Version>2026.12.28.3</Version>
+    <Version>2026.12.28.4</Version>
     <AssemblyVersion>$(Version)</AssemblyVersion>
     <FileVersion>$(Version)</FileVersion>
     <InformationalVersion>$(Version)</InformationalVersion>

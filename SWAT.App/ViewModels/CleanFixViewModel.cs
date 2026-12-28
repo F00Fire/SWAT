@@ -34,7 +34,8 @@ namespace SWAT.App.ViewModels
         }
 
         public void SetChecked(bool v) { _checked = v && IsAvailable; Raise("IsChecked"); }
-        public void Refresh() { Raise("SizeText"); Raise("IsAvailable"); Raise("IsChecked"); }
+        public bool IsEmpty { get { return !IsAvailable && SizeText == "Nothing to clean"; } }
+        public void Refresh() { Raise("SizeText"); Raise("IsAvailable"); Raise("IsChecked"); Raise("IsEmpty"); }
     }
 
     public sealed class ListingRowViewModel : ObservableObject
@@ -119,8 +120,19 @@ namespace SWAT.App.ViewModels
             CommandManager.InvalidateRequerySuggested();
         }
 
+        public string NothingText
+        {
+            get
+            {
+                var names = Items.Where(i => i.IsEmpty).Select(i => i.Title).ToList();
+                return names.Count == 0 ? null : "Nothing to clean in: " + string.Join(", ", names) + ".";
+            }
+        }
+        public string CleanButtonText { get { var b = Items.Where(i => i.IsChecked).Sum(i => i.Bytes); return b > 0 ? "Clean Selected (" + SizeFormat.Bytes(b) + ")" : "Clean Selected"; } }
+
         private void UpdateSummary()
         {
+            Raise("NothingText"); Raise("CleanButtonText");
             if (!_scannedOnce) { Summary = "Checking what can be cleaned..."; return; }
             var total = Items.Where(i => i.IsAvailable).Sum(i => i.Bytes);
             var selected = Items.Where(i => i.IsChecked).Sum(i => i.Bytes);

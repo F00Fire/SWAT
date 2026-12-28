@@ -96,6 +96,8 @@ namespace SWAT.App.ViewModels
         public ObservableCollection<SelectableViewModel> Repairs { get; private set; }
         public ObservableCollection<SelectableViewModel> Updates { get; private set; }
         public ObservableCollection<InfoToolViewModel> Info { get; private set; }
+        private int _tab;
+        public int Tab { get { return _tab; } set { Set(ref _tab, value); } }
         public ObservableCollection<InfoToolViewModel> Network { get; private set; }
         public ICommand RunRepairsCommand { get; private set; }
         public ICommand CheckUpdatesCommand { get; private set; }

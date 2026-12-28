@@ -28,7 +28,7 @@ dotnet build SWAT.sln -c Release
 dotnet test SWAT.Tests
 ```
 
-259 tests. Most use fakes for the registry, OS and files. `WindowsIntegrationTests` use the real Windows adapters, writing only to a scratch key `HKCU\Software\SWAT.Tests\<guid>` that is deleted afterwards. The temp-cleanup tests create and delete folders under your temp directory. No test changes a real Windows setting.
+266 tests. Most use fakes for the registry, OS and files. `WindowsIntegrationTests` use the real Windows adapters, writing only to a scratch key `HKCU\Software\SWAT.Tests\<guid>` that is deleted afterwards. The temp-cleanup tests create and delete folders under your temp directory. No test changes a real Windows setting.
 
 ## Create the release package
 

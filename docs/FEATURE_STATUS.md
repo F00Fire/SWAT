@@ -1,10 +1,10 @@
-# Feature status (spec v1.4, build 2026.12.27.1)
+# Feature status (spec v1.4, build 2026.12.28.4)
 
 Key: **Done** = real handler, support gating, UI in its one location, verification, error handling and automated tests. **Done (Settings route)** = SWAT shows state and opens the official Windows page because there is no verified supported method. **Partial** / **Missing** / **Blocked** / **Unverified** as in spec section 11.
 
-"Real PC" = exercised read-only on the development PC (Windows 11 Home, build 26300.10251, x64, standard user). No feature has been run on 25H2/26H2 Pro, in a VM, or as a different admin account. Everything that **changes** Windows is therefore **Unverified on the target matrix** even where marked Done; see `TEST_PLAN.md`. Windows 10 22H2 support (2026.12.28.3) is covered by tests with a simulated build and has not been run on a real Windows 10 PC.
+"Real PC" = exercised read-only on the development PC (Windows 11 Home, build 26300.10251, x64, standard user). No feature has been run on 25H2/26H2 Pro, in a VM, or as a different admin account. Everything that **changes** Windows is therefore **Unverified on the target matrix** even where marked Done; see `TEST_PLAN.md`. Windows 10 22H2 support (2026.12.28.3) is covered by tests with a simulated build. The owner then tested it on a real Windows 10 PC and found no problems.
 
-Automated tests: `dotnet test SWAT.Tests` → 151 passed, 0 failed.
+Automated tests: `dotnet test SWAT.Tests` → 266 passed, 0 failed.
 
 ## 6A Cleanup (Clean & Fix)
 | ID | Class | Status | Source | Evidence / next action |
@@ -63,7 +63,7 @@ Automated tests: `dotnet test SWAT.Tests` → 151 passed, 0 failed.
 | START.IMPACT | — | Blocked | No credible data source. |
 | PERF.POWER | E | Done (manual check pending) | Power plan choice (only shown with 2+ plans); exact undo. Real PC: Balanced/High performance/Power saver. 1 test with German output. |
 | PERF.RESOURCE | E | Done | One-second snapshot (CPU via GetSystemTimes, RAM, network). |
-| PERF.PROFILES / PREF.MULTI | E | Done | Named profiles in My Preferences footer; Privacy/Gaming/Workstation presets stage existing switches only. 2 tests. |
+| PERF.PROFILES / PREF.MULTI | E | Done | Named profiles in the My Preferences bottom bar; Privacy/Gaming/Workstation presets stage existing switches only. 2 tests. |
 
 ## 6F Repairs and network (Tools)
 | ID | Class | Status | Evidence |
@@ -92,7 +92,7 @@ Automated tests: `dotnet test SWAT.Tests` → 151 passed, 0 failed.
 ## Added after spec v1.4 (your request)
 | ID | Status | Evidence |
 |---|---|---|
-| NET.LANSPEED | Done with two copies on one PC (PIN host and dedicated server with queue, seen on screen; no firewall prompt appeared); Unverified between two real PCs | `Operations/LanSpeed.cs`, `LanDiscovery.cs`, `App/LanSpeedWindow.xaml`. 65 tests (real sockets, plus grading). Results open in a popup with a green/amber/red grade against the slower adapter; the popup layout was checked by rendering it in the light and dark themes, not yet seen after a real two-PC test. Not yet run between two PCs; the Windows Firewall prompt and broadcast discovery on a real network are the parts to check. Single TCP stream, so very fast links (10 Gbit/s) may read low. |
+| NET.LANSPEED | Done; the owner ran it between two real PCs and reported it working | `Operations/LanSpeed.cs`, `LanDiscovery.cs`, `App/LanSpeedWindow.xaml`. 65 tests (real sockets, plus grading). Results open in a popup with a green/amber/red grade against the slower adapter; the two-PC run was on build 2026.12.27.1, before the popup was added, so the popup has only been checked by rendering it in the light and dark themes. Waiting line with three or more PCs, two servers at once and guest Wi-Fi have not been tried on real PCs. Single TCP stream, so very fast links (10 Gbit/s) may read low. |
 
 ## 6H Defaults, profiles, About
 | ID | Status | Evidence |

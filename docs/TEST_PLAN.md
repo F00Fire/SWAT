@@ -96,24 +96,24 @@ Read-only adapter checks (Store apps, tasks, power plans, services, permissions,
 ## I. LAN speed test (needs two PCs on one network)
 | # | Check | Expected |
 |---|---|---|
-| I1 | PC A: Tools > Test LAN speed > Wait for a test | Windows may show a firewall prompt (Allow on Private); a 4-number PIN appears |
-| I2 | PC B: type the PIN, Run speed test | Finds PC A by itself; about 15 s; both PCs show the same speeds and delay |
+| I1 | PC A: Tools > Network > Test LAN speed > "Let others test this PC" > Wait for a test | Windows may show a firewall prompt (Allow on Private); a 4-number PIN appears |
+| I2 | PC B: on "Run a test", type the PIN, Run speed test | Finds PC A by itself; about 15 s; both PCs show the same speeds and delay |
 | I3 | PC B: type a wrong PIN | Clear message; PC A still waits; after 3 wrong PINs PC A stops |
 | I4 | Don't connect for 3 minutes | PC A stops waiting by itself |
 | I5 | Close the window while waiting | Listening stops (no S.W.A.T. port open afterwards) |
 | I6 | Wired gigabit link | Roughly 900+ Mbit/s each way |
 | I7 | Guest Wi-Fi / isolated network | Plain "couldn't find / couldn't reach" message, no crash |
-| I8 | PC A: tick "Make this PC a dedicated test server" | Status "Ready"; stays on until unticked or the window closes |
+| I8 | PC A: on "Let others test this PC", tick "Stay on as a test server (no PIN)" | Status "Ready"; stays on until unticked or the window closes |
 | I9 | PCs B and C: open the LAN window | Both list PC A by name; B and C run tests at the same time | B tests first; C shows "You're next" then tests by itself; A lists both results |
 | I10 | Two dedicated servers on one network | Both listed; picking either works |
 | I11 | PC B closes its window while waiting in line | It leaves the line; the next PC still tests |
 | I12 | Finish a test between two cabled 1 Gbit/s PCs | A result window opens on both PCs with the same grade (expected Good), three coloured rows and a Close button; the LAN window shows a one-line summary and Show result reopens it |
 | I13 | Repeat with one PC on Wi-Fi, or with a large download running | Grade drops to Fair or Poor with reasons listed; both PCs agree |
 
-## J. Network and connection tools (2026.12.28.1)
+## J. Network tools (2026.12.28.1)
 | # | Check | Expected |
 |---|---|---|
-| J1 | Tools > Network and connection tools > Bluetooth devices > Open... | Lists every paired device with "Not connected" or "Connected now"; connected ones can't be ticked. Read-only until you click Remove |
+| J1 | Tools > Network > Bluetooth devices > Open... | Lists every paired device with "Not connected" or "Connected now"; connected ones can't be ticked. Read-only until you click Remove |
 | J2 | Tick a device you no longer use, Remove selected | Confirmation says it can't be undone and how to pair again; device disappears from the list and from Settings > Bluetooth & devices |
 | J3 | Remove all not connected | Only devices that aren't connected are offered; a connected keyboard or mouse stays |
 | J4 | Turn a device on between listing and removing | Reported as "connected right now", not removed |
@@ -126,15 +126,26 @@ Read-only adapter checks (Store apps, tasks, power plans, services, permissions,
 | J8 | Remove... a drive | Confirmation shows the path; the drive leaves File Explorer and doesn't come back after a restart; saved login deleted only if no other drive uses that server |
 
 ## K. Windows 10 22H2 (Home or Pro PC)
+Tested by the owner on a Windows 10 PC on 2026-12-28: no problems found.
 | # | Check | Expected |
 |---|---|---|
-| K1 | Run SWAT.exe | Starts without asking to install .NET; a note says Windows 10 support is new |
+| K1 | Run SWAT.exe | Starts without asking to install .NET; no warning banner |
 | K2 | My Preferences | No classic right-click menu, taskbar icons or Start recommendations rows; no Recall link; "File Explorer opens to" offers Quick access |
 | K3 | Change Show file extensions and Colour mode, then Apply My Preferences | Both change; History can undo them |
 | K4 | Change Search on the taskbar and Task view, then Apply | The taskbar changes (restart File Explorer if it does not) |
 | K5 | Never group files in folders, Apply, restart File Explorer | Folders stop grouping; answer "No, undo it" if not |
 | K6 | Clean & Fix: clean temporary files and a browser cache | Sizes are shown, then cleared |
 | K7 | Tools > Fix Windows: Clear the DNS cache and Create a restore point | One administrator prompt; each succeeds or explains why not |
-| K8 | Tools > Network and connection tools: Bluetooth, Saved network logins, Mapped network drives | Each lists what Windows has |
+| K8 | Tools > Network: Bluetooth, Saved network logins, Mapped network drives | Each lists what Windows has |
 | K9 | LAN speed test with a Windows 11 PC | Finds the other PC; both show the same grade |
-| K10 | Tools > Change DNS servers | The network status page opens |
+| K10 | Tools > Fix Windows > Change DNS servers | The network status page opens |
+
+## L. Layout and appearance (2026.12.28.4)
+| # | Check | Expected |
+|---|---|---|
+| L1 | Open each page in light and in dark mode | Text on blue buttons is easy to read; scrollbars and tick boxes match the theme |
+| L2 | Make the window as small as it goes | Tabs and profile controls wrap; nothing is cut off |
+| L3 | Tools: pick a tab, visit another page, come back | The same tab is still selected |
+| L4 | Keyboard only: reach the tabs, switches, tick boxes and "i" buttons | Each can be reached and used |
+| L5 | Turn on a Windows contrast theme | All text and controls are visible |
+| L6 | Narrator on My Preferences | Each switch and "i" button is read with the setting's name |

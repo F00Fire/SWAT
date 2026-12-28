@@ -145,7 +145,7 @@ namespace SWAT.App.ViewModels
             {
                 return "My Preferences: choose switches, then click Apply My Preferences. Your choices are saved; next time just click Apply. Undo changes appears after applying.\n\n"
                      + "Clean & Fix: a read-only check runs when you open it. Tick what to delete and click Clean Selected. Broken Installed Apps entries are removed only when you tick them; the program itself isn't touched.\n\n"
-                     + "Tools: tick repairs and click Run selected (Windows asks for permission once). Update or uninstall apps, remove preinstalled apps, and look up PC information.\n\n"
+                     + "Tools has four tabs. Fix Windows: tick repairs and click Run selected (Windows asks for permission once). Apps: update or uninstall apps and remove preinstalled apps. Network: manage Bluetooth devices, saved network logins and mapped drives, and test your network. Information: look up PC details.\n\n"
                      + "Undo: About > Advanced > History and undo lists everything S.W.A.T. changed. Deleted files, repairs and uninstalls can't be undone.";
             }
         }
@@ -154,9 +154,8 @@ namespace SWAT.App.ViewModels
         {
             get
             {
-                return "Deleted files, an emptied Recycle Bin, repairs and app updates can't be undone. Settings changes and removed listings can. "
-                     + "Some settings can only be changed in Windows itself (default browser, diagnostic data, search, activity history); S.W.A.T. opens the right page. "
-                     + "Coming later: removing preinstalled apps, Recall and Copilot options, browser cache cleaning, folder grouping, scheduled tasks and services.";
+                return "Deleted files, an emptied Recycle Bin, repairs, uninstalls, app updates, and removed Bluetooth devices, saved logins or network drives can't be undone. Settings changes and removed app listings can. "
+                     + "Some settings can only be changed in Windows itself (default browser, diagnostic data, search, activity history); S.W.A.T. opens the right page.";
             }
         }
     }

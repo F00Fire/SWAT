@@ -97,12 +97,10 @@ namespace SWAT.Core
             }
 
             a.Level = SupportLevel.Supported;
-            a.Headline = "Supported: Windows 11 build " + os.BuildString;
+            a.Headline = "Supported: Windows " + (os.IsWindows11 ? "11" : "10") + " build " + os.BuildString;
 
             if (!os.IsWindows11)
             {
-                a.Level = SupportLevel.Untested;
-                a.Headline = "Windows 10 support is new and not fully tested yet (build " + os.BuildString + ").";
                 a.Notes.Add("Settings that only exist in Windows 11 are hidden.");
             }
             else if (os.Build < SupportedMinBuild)

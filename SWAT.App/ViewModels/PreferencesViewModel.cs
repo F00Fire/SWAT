@@ -37,6 +37,7 @@ namespace SWAT.App.ViewModels
         public string Desired { get { return _desired; } }
 
         public string Title { get { return Pref.Title; } }
+        public string Tag { get { return Pref is SWAT.Operations.TaskStartupPreference ? "Scheduled task" : null; } }
         public string Description { get { return Pref.Description; } }
         public string MoreInfo { get { return Pref.MoreInfo; } }
         public bool IsToggle { get { return Pref.IsToggle; } }

@@ -2,6 +2,16 @@
 
 Version format: `YYYY.MM.DD.N` (build date plus same-day revision). The version is set once in `Directory.Build.props`.
 
+## 2026.12.28.4
+- **Windows 10 22H2 is now a supported version.** It was tested on a real Windows 10 PC with no problems found, so the "support is new" notice is gone.
+- **Fixed: hard-to-read blue buttons.** Button text was using the wrong colour. Contrast went from 1.8:1 to 8.7:1 in dark mode and from 2.7:1 to 6.3:1 in light mode.
+- **Dark mode:** scrollbars, tick boxes and the Help/Advanced headers now match the theme.
+- **My Preferences** is about a third shorter: one card per section, with an "i" button for more information. Startup apps show readable names (and are sorted by them), and scheduled tasks are labelled. Profile controls sit beside Apply.
+- **Tools** has four tabs: Fix Windows, Apps, Network and Information.
+- **Clean & Fix** lists items with nothing to clean on one line, and the button shows how much it will free.
+- **LAN speed test** has two tabs: "Run a test" and "Let others test this PC". Fixed the cut-off outline around the selected server.
+- **About** no longer lists existing features as "coming later", and Help describes the Tools tabs.
+
 ## 2026.12.28.3
 - **Windows 10 support.** S.W.A.T. now runs on Windows 10 version 22H2 as well as Windows 11 (Home and Pro, 64-bit). It is one app and one download.
 - On Windows 10, settings that only exist in Windows 11 are hidden: the classic right-click menu (Windows 10 already has it), taskbar alignment, Start recommendations and the Recall link. File Explorer's start page is called "Quick access", and "Change DNS servers" opens the network status page.

@@ -339,7 +339,7 @@ namespace SWAT.Operations
 
         public string Id { get { return "START.TASK/" + _task.Path; } }
         public string Group { get { return PreferenceGroups.Startup; } }
-        public string Title { get { return _task.Path.Substring(_task.Path.LastIndexOf('\\') + 1) + " (scheduled task)"; } }
+        public string Title { get { return _task.Path.Substring(_task.Path.LastIndexOf('\\') + 1); } }
         public string Description { get { return string.IsNullOrEmpty(_task.Author) ? "Runs when Windows starts or you sign in" : _task.Author; } }
         public string MoreInfo { get { return "A scheduled task that runs at start-up or sign-in. Turning it off doesn't delete it. Changing it needs administrator permission. Runs: " + Redact.Text(_task.Action ?? "unknown"); } }
         public IReadOnlyList<PreferenceOption> Options { get; private set; }

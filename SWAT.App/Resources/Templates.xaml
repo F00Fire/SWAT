@@ -10,26 +10,41 @@
     <app:ZeroCountToVisibilityConverter x:Key="ZeroToVis"/>
     <app:GradeBrushConverter x:Key="GradeBrush"/>
 
+    <DataTemplate x:Key="ToolRow">
+        <Border Style="{StaticResource Card}" Padding="16,10" Margin="0,0,0,6">
+            <DockPanel>
+                <Button DockPanel.Dock="Right" Content="{Binding ButtonText}" Command="{Binding Command}" Margin="0" MinWidth="80"
+                        VerticalAlignment="Center" AutomationProperties.Name="{Binding Title}"/>
+                <StackPanel Margin="0,0,16,0">
+                    <TextBlock Text="{Binding Title}" FontWeight="SemiBold"/>
+                    <TextBlock Text="{Binding Description}" Style="{StaticResource Subtle}" FontSize="13"/>
+                </StackPanel>
+            </DockPanel>
+        </Border>
+    </DataTemplate>
+
     <!-- ================= My Preferences ================= -->
     <DataTemplate DataType="{x:Type vm:PreferenceRowViewModel}">
-        <Border Style="{StaticResource Card}" Padding="16,12" Margin="0,0,0,8">
+        <Border Padding="16,9">
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*"/>
                     <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
-                <StackPanel Margin="0,0,16,0">
-                    <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextWrapping="Wrap"/>
-                    <TextBlock Text="{Binding Description}" Style="{StaticResource Subtle}" FontSize="13"/>
-                    <TextBlock Text="{Binding Note}" TextWrapping="Wrap" FontSize="13" Margin="0,4,0,0"
-                               Foreground="{DynamicResource Accent}"
-                               Visibility="{Binding Note, Converter={StaticResource StrToVis}}"/>
-                    <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
-                        <Button Style="{StaticResource Link}" Content="More info" Command="{Binding ToggleMoreCommand}" FontSize="12"
+                <StackPanel Margin="0,0,16,0" VerticalAlignment="Center">
+                    <WrapPanel>
+                        <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextWrapping="Wrap" VerticalAlignment="Center"/>
+                        <Border Style="{StaticResource Chip}" Margin="8,0,0,0" VerticalAlignment="Center" Visibility="{Binding Tag, Converter={StaticResource StrToVis}}">
+                            <TextBlock Text="{Binding Tag}" FontSize="11" Foreground="{DynamicResource TextSecondary}"/>
+                        </Border>
+                        <Button Style="{StaticResource InfoButton}" Command="{Binding ToggleMoreCommand}" Margin="4,0,0,0" ToolTip="More information"
                                 AutomationProperties.Name="{Binding Title, StringFormat=More information about {0}}"/>
-                        <Button Style="{StaticResource Link}" Content="{Binding ManualButtonText}" Command="{Binding OpenManualCommand}" FontSize="12"
-                                Visibility="{Binding ShowManualButton, Converter={StaticResource BoolToVis}}"/>
-                    </StackPanel>
+                    </WrapPanel>
+                    <TextBlock Text="{Binding Description}" Style="{StaticResource Subtle}" FontSize="12"/>
+                    <TextBlock Text="{Binding Note}" TextWrapping="Wrap" FontSize="12" Margin="0,3,0,0" Foreground="{DynamicResource Accent}"
+                               Visibility="{Binding Note, Converter={StaticResource StrToVis}}"/>
+                    <Button Style="{StaticResource Link}" Content="{Binding ManualButtonText}" Command="{Binding OpenManualCommand}" FontSize="12"
+                            HorizontalAlignment="Left" Margin="0,3,0,0" Visibility="{Binding ShowManualButton, Converter={StaticResource BoolToVis}}"/>
                     <TextBlock Text="{Binding MoreInfo}" Style="{StaticResource Subtle}" FontSize="12" Margin="0,6,0,0"
                                Visibility="{Binding ShowMore, Converter={StaticResource BoolToVis}}"/>
                 </StackPanel>
@@ -45,7 +60,7 @@
         </Border>
     </DataTemplate>
 
-    <DataTemplate DataType="{x:Type vm:PreferencesViewModel}">
+<DataTemplate DataType="{x:Type vm:PreferencesViewModel}">
         <Grid>
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto"/>
@@ -69,7 +84,9 @@
                             <DataTemplate>
                                 <StackPanel>
                                     <TextBlock Text="{Binding Name}" Style="{StaticResource GroupHeading}"/>
-                                    <ItemsControl ItemsSource="{Binding Rows}" Focusable="False"/>
+                                    <Border Style="{StaticResource Card}" Padding="0" Margin="0,0,0,4" Visibility="{Binding Rows.Count, Converter={StaticResource CountToVis}}">
+                                        <ItemsControl ItemsSource="{Binding Rows}" Focusable="False"/>
+                                    </Border>
                                     <TextBlock Text="{Binding EmptyText}" Style="{StaticResource Subtle}" Margin="0,0,0,8"
                                                Visibility="{Binding ShowEmpty, Converter={StaticResource BoolToVis}}"/>
                                     <WrapPanel Visibility="{Binding HasLinks, Converter={StaticResource BoolToVis}}" Margin="0,2,0,0">
@@ -87,16 +104,7 @@
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
-                    <WrapPanel Margin="0,18,0,0">
-                        <TextBlock Text="Profile:" VerticalAlignment="Center" Margin="0,0,8,0" FontSize="12"/>
-                        <ComboBox ItemsSource="{Binding Profiles}" SelectedItem="{Binding SelectedProfile, Mode=TwoWay}" MinWidth="150" Margin="0,0,14,0"
-                                  AutomationProperties.Name="Preferences profile"/>
-                        <Button Style="{StaticResource Link}" Content="New profile..." Command="{Binding NewProfileCommand}" FontSize="12" VerticalAlignment="Center"/>
-                        <Button Style="{StaticResource Link}" Content="Delete profile" Command="{Binding DeleteProfileCommand}" FontSize="12" VerticalAlignment="Center"/>
-                        <Button Style="{StaticResource Link}" Content="Export my preferences..." Command="{Binding ExportCommand}" FontSize="12" VerticalAlignment="Center"/>
-                        <Button Style="{StaticResource Link}" Content="Import my preferences..." Command="{Binding ImportCommand}" FontSize="12" VerticalAlignment="Center"/>
-                    </WrapPanel>
-                </StackPanel>
+                    </StackPanel>
             </ScrollViewer>
 
             <!-- Result view -->
@@ -142,12 +150,22 @@
                 </StackPanel>
             </ScrollViewer>
 
-            <!-- One primary action -->
+            <!-- One primary action, with the profile beside it -->
             <Border Grid.Row="2" Background="{DynamicResource SidebarBg}" BorderBrush="{DynamicResource CardBorder}" BorderThickness="0,1,0,0"
                     Padding="32,12" Visibility="{Binding ShowEditor, Converter={StaticResource BoolToVis}}">
-                <Button Style="{StaticResource AccentButton}" Content="Apply My Preferences" Command="{Binding ApplyCommand}"
-                        HorizontalAlignment="Left" MinWidth="200" Padding="20,9" Margin="0"
-                        AutomationProperties.Name="Apply my preferences"/>
+                <DockPanel MaxWidth="760">
+                    <Button DockPanel.Dock="Left" Style="{StaticResource AccentButton}" Content="Apply My Preferences" Command="{Binding ApplyCommand}"
+                            MinWidth="200" Padding="20,9" Margin="0" VerticalAlignment="Center" AutomationProperties.Name="Apply my preferences"/>
+                    <WrapPanel HorizontalAlignment="Right" VerticalAlignment="Center" Margin="16,0,0,0">
+                        <TextBlock Text="Profile" Style="{StaticResource Subtle}" VerticalAlignment="Center" Margin="0,0,8,0" FontSize="12"/>
+                        <ComboBox ItemsSource="{Binding Profiles}" SelectedItem="{Binding SelectedProfile, Mode=TwoWay}" MinWidth="130" Margin="0,0,14,0"
+                                  AutomationProperties.Name="Preferences profile"/>
+                        <Button Style="{StaticResource Link}" Content="New..." ToolTip="New profile" Command="{Binding NewProfileCommand}" FontSize="12" VerticalAlignment="Center"/>
+                        <Button Style="{StaticResource Link}" Content="Delete" ToolTip="Delete profile" Command="{Binding DeleteProfileCommand}" FontSize="12" VerticalAlignment="Center"/>
+                        <Button Style="{StaticResource Link}" Content="Export..." ToolTip="Export my preferences" Command="{Binding ExportCommand}" FontSize="12" VerticalAlignment="Center"/>
+                        <Button Style="{StaticResource Link}" Content="Import..." ToolTip="Import my preferences" Command="{Binding ImportCommand}" FontSize="12" VerticalAlignment="Center" Margin="0"/>
+                    </WrapPanel>
+                </DockPanel>
             </Border>
         </Grid>
     </DataTemplate>
@@ -177,7 +195,7 @@
                     <ItemsControl ItemsSource="{Binding Items}" Focusable="False">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
-                                <Border Style="{StaticResource Card}" Padding="16,12" Margin="0,0,0,8">
+                                <Border Style="{StaticResource Card}" Padding="16,12" Margin="0,0,0,8" Visibility="{Binding IsEmpty, Converter={StaticResource InvBoolToVis}}">
                                     <Grid>
                                         <Grid.ColumnDefinitions>
                                             <ColumnDefinition Width="Auto"/>
@@ -196,6 +214,8 @@
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
+                    <TextBlock Text="{Binding NothingText}" Style="{StaticResource Subtle}" FontSize="12" Margin="0,0,0,8"
+                               Visibility="{Binding NothingText, Converter={StaticResource StrToVis}}"/>
                     <StackPanel Orientation="Horizontal">
                         <TextBlock Text="Windows Update leftovers are cleaned by Windows itself:" Style="{StaticResource Subtle}" FontSize="12" Margin="0,0,10,0"/>
                         <Button Style="{StaticResource Link}" Content="Open Storage settings" Command="{Binding OpenStorageCommand}" FontSize="12"/>
@@ -237,7 +257,7 @@
                 </StackPanel>
             </ScrollViewer>
             <Border Grid.Row="1" Background="{DynamicResource SidebarBg}" BorderBrush="{DynamicResource CardBorder}" BorderThickness="0,1,0,0" Padding="32,12">
-                <Button Style="{StaticResource AccentButton}" Content="Clean Selected" Command="{Binding CleanCommand}"
+                <Button Style="{StaticResource AccentButton}" Content="{Binding CleanButtonText}" Command="{Binding CleanCommand}"
                         HorizontalAlignment="Left" MinWidth="160" Padding="20,9" Margin="0"/>
             </Border>
         </Grid>
@@ -245,118 +265,117 @@
 
     <!-- ================= Tools ================= -->
     <DataTemplate DataType="{x:Type vm:ToolsViewModel}">
-        <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
-            <StackPanel Margin="32,24,32,24" MaxWidth="760">
-                <TextBlock Text="Tools" Style="{StaticResource Heading}"/>
-
-                <TextBlock Text="Fix Windows" Style="{StaticResource GroupHeading}"/>
-                <TextBlock Style="{StaticResource Subtle}" FontSize="13" Margin="0,0,0,8" Text="Tick what you need and run them together."/>
-                <ItemsControl ItemsSource="{Binding Repairs}" Focusable="False">
-                    <ItemsControl.ItemTemplate>
-                        <DataTemplate>
-                            <Border Style="{StaticResource Card}" Padding="16,10" Margin="0,0,0,6">
-                                <CheckBox IsChecked="{Binding IsChecked, Mode=TwoWay}" AutomationProperties.Name="{Binding Title}">
-                                    <StackPanel>
-                                        <TextBlock Text="{Binding Title}" FontWeight="SemiBold"/>
-                                        <TextBlock Text="{Binding Detail}" Style="{StaticResource Subtle}" FontSize="13"/>
-                                    </StackPanel>
-                                </CheckBox>
+        <Grid>
+            <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+            <TextBlock Text="Tools" Style="{StaticResource Heading}" Margin="32,24,32,0" MaxWidth="760"/>
+            <TabControl Grid.Row="1" Style="{StaticResource PageTabs}" Padding="32,14,32,0" SelectedIndex="{Binding Tab, Mode=TwoWay}">
+                <TabItem Header="Fix Windows" Style="{StaticResource PageTab}">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+                        <StackPanel Margin="32,8,32,24" MaxWidth="760">
+                            <TextBlock Style="{StaticResource Subtle}" FontSize="13" Margin="0,0,0,8" Text="Tick what you need and run them together."/>
+                            <Border Style="{StaticResource Card}" Padding="0" Margin="0,0,0,10">
+                                <ItemsControl ItemsSource="{Binding Repairs}" Focusable="False" AlternationCount="100">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Border BorderBrush="{DynamicResource CardBorder}" Padding="16,9">
+                                                <Border.Style>
+                                                    <Style TargetType="Border">
+                                                        <Setter Property="BorderThickness" Value="0,1,0,0"/>
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding Path=(ItemsControl.AlternationIndex), RelativeSource={RelativeSource AncestorType=ContentPresenter}}" Value="0">
+                                                                <Setter Property="BorderThickness" Value="0"/>
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </Border.Style>
+                                                <CheckBox IsChecked="{Binding IsChecked, Mode=TwoWay}" AutomationProperties.Name="{Binding Title}">
+                                                    <StackPanel>
+                                                        <TextBlock Text="{Binding Title}" FontWeight="SemiBold"/>
+                                                        <TextBlock Text="{Binding Detail}" Style="{StaticResource Subtle}" FontSize="12"/>
+                                                    </StackPanel>
+                                                </CheckBox>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
                             </Border>
-                        </DataTemplate>
-                    </ItemsControl.ItemTemplate>
-                </ItemsControl>
-                <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
-                    <Button Style="{StaticResource AccentButton}" Content="Run selected" Command="{Binding RunRepairsCommand}" MinWidth="140"/>
-                    <TextBlock Text="{Binding AdminNote}" Style="{StaticResource Subtle}" FontSize="12" VerticalAlignment="Center"
-                               Visibility="{Binding AdminNote, Converter={StaticResource StrToVis}}"/>
-                </StackPanel>
-                <WrapPanel Margin="0,8,0,0">
-                    <TextBlock Text="In Windows Settings:" Style="{StaticResource Subtle}" FontSize="12" Margin="0,0,10,0"/>
-                    <Button Style="{StaticResource Link}" Content="Windows Update troubleshooter" Command="{Binding TroubleshootCommand}" FontSize="12"/>
-                    <Button Style="{StaticResource Link}" Content="Change DNS servers" Command="{Binding DnsSettingsCommand}" FontSize="12"/>
-                </WrapPanel>
-
-                <TextBlock Text="Apps" Style="{StaticResource GroupHeading}" Margin="0,26,0,6"/>
-                <Border Style="{StaticResource Card}">
-                    <StackPanel>
-                        <DockPanel>
-                            <Button DockPanel.Dock="Right" Content="Check for updates" Command="{Binding CheckUpdatesCommand}" Margin="0"/>
-                            <StackPanel>
-                                <TextBlock Text="App updates" FontWeight="SemiBold"/>
-                                <TextBlock Text="Uses Windows Package Manager and the internet." Style="{StaticResource Subtle}" FontSize="13"/>
+                            <StackPanel Orientation="Horizontal">
+                                <Button Style="{StaticResource AccentButton}" Content="Run selected" Command="{Binding RunRepairsCommand}" MinWidth="140"/>
+                                <TextBlock Text="{Binding AdminNote}" Style="{StaticResource Subtle}" FontSize="12" VerticalAlignment="Center"
+                                           Visibility="{Binding AdminNote, Converter={StaticResource StrToVis}}"/>
                             </StackPanel>
-                        </DockPanel>
-                        <ProgressBar IsIndeterminate="True" Margin="0,8,0,0" Visibility="{Binding IsCheckingUpdates, Converter={StaticResource BoolToVis}}"/>
-                        <TextBlock Text="{Binding UpdatesStatus}" TextWrapping="Wrap" Margin="0,8,0,0" Visibility="{Binding UpdatesStatus, Converter={StaticResource StrToVis}}"/>
-                        <ItemsControl ItemsSource="{Binding Updates}" Margin="0,6,0,0" Focusable="False">
-                            <ItemsControl.ItemTemplate>
-                                <DataTemplate>
-                                    <CheckBox IsChecked="{Binding IsChecked, Mode=TwoWay}" Margin="0,3" AutomationProperties.Name="{Binding Title}">
-                                        <TextBlock><Run Text="{Binding Title, Mode=OneWay}" FontWeight="SemiBold"/><Run Text="   "/><Run Text="{Binding Detail, Mode=OneWay}" Foreground="{DynamicResource TextSecondary}"/></TextBlock>
-                                    </CheckBox>
-                                </DataTemplate>
-                            </ItemsControl.ItemTemplate>
-                        </ItemsControl>
-                        <Button Content="Update selected" Command="{Binding UpdateSelectedCommand}" HorizontalAlignment="Left" Margin="0,8,0,0"
-                                Visibility="{Binding HasUpdates, Converter={StaticResource BoolToVis}}"/>
-                    </StackPanel>
-                </Border>
-                <Border Style="{StaticResource Card}">
-                    <DockPanel>
-                        <Button DockPanel.Dock="Right" Content="Choose apps..." Command="{Binding UninstallCommand}" Margin="0"/>
-                        <StackPanel>
-                            <TextBlock Text="Uninstall apps" FontWeight="SemiBold"/>
-                            <TextBlock Text="Runs each app's own uninstaller, then checks it really went." Style="{StaticResource Subtle}" FontSize="13"/>
+                            <WrapPanel Margin="0,8,0,0">
+                                <TextBlock Text="In Windows Settings:" Style="{StaticResource Subtle}" FontSize="12" Margin="0,0,10,0"/>
+                                <Button Style="{StaticResource Link}" Content="Windows Update troubleshooter" Command="{Binding TroubleshootCommand}" FontSize="12"/>
+                                <Button Style="{StaticResource Link}" Content="Change DNS servers" Command="{Binding DnsSettingsCommand}" FontSize="12"/>
+                            </WrapPanel>
                         </StackPanel>
-                    </DockPanel>
-                </Border>
-                <Border Style="{StaticResource Card}">
-                    <DockPanel>
-                        <Button DockPanel.Dock="Right" Content="Choose apps..." Command="{Binding BloatCommand}" Margin="0"/>
-                        <StackPanel>
-                            <TextBlock Text="Remove preinstalled apps" FontWeight="SemiBold"/>
-                            <TextBlock Text="Optional apps that came with Windows, such as News or Solitaire. Reinstall any time from the Store." Style="{StaticResource Subtle}" FontSize="13"/>
-                        </StackPanel>
-                    </DockPanel>
-                </Border>
-
-                <TextBlock Text="Network and connection tools" Style="{StaticResource GroupHeading}" Margin="0,26,0,6"/>
-                <ItemsControl ItemsSource="{Binding Network}" Focusable="False">
-                    <ItemsControl.ItemTemplate>
-                        <DataTemplate>
-                            <Border Style="{StaticResource Card}" Padding="16,10" Margin="0,0,0,6">
+                    </ScrollViewer>
+                </TabItem>
+                <TabItem Header="Apps" Style="{StaticResource PageTab}">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+                        <StackPanel Margin="32,8,32,24" MaxWidth="760">
+                            <Border Style="{StaticResource Card}">
+                                <StackPanel>
+                                    <DockPanel>
+                                        <Button DockPanel.Dock="Right" Content="Check for updates" Command="{Binding CheckUpdatesCommand}" Margin="0" VerticalAlignment="Center"/>
+                                        <StackPanel Margin="0,0,16,0">
+                                            <TextBlock Text="App updates" FontWeight="SemiBold"/>
+                                            <TextBlock Text="Uses Windows Package Manager and the internet." Style="{StaticResource Subtle}" FontSize="13"/>
+                                        </StackPanel>
+                                    </DockPanel>
+                                    <ProgressBar IsIndeterminate="True" Margin="0,8,0,0" Visibility="{Binding IsCheckingUpdates, Converter={StaticResource BoolToVis}}"/>
+                                    <TextBlock Text="{Binding UpdatesStatus}" TextWrapping="Wrap" Margin="0,8,0,0" Visibility="{Binding UpdatesStatus, Converter={StaticResource StrToVis}}"/>
+                                    <ItemsControl ItemsSource="{Binding Updates}" Margin="0,6,0,0" Focusable="False">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <CheckBox IsChecked="{Binding IsChecked, Mode=TwoWay}" Margin="0,3" AutomationProperties.Name="{Binding Title}">
+                                                    <TextBlock><Run Text="{Binding Title, Mode=OneWay}" FontWeight="SemiBold"/><Run Text="   "/><Run Text="{Binding Detail, Mode=OneWay}" Foreground="{DynamicResource TextSecondary}"/></TextBlock>
+                                                </CheckBox>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                    <Button Content="Update selected" Command="{Binding UpdateSelectedCommand}" HorizontalAlignment="Left" Margin="0,8,0,0"
+                                            Visibility="{Binding HasUpdates, Converter={StaticResource BoolToVis}}"/>
+                                </StackPanel>
+                            </Border>
+                            <Border Style="{StaticResource Card}">
                                 <DockPanel>
-                                    <Button DockPanel.Dock="Right" Content="{Binding ButtonText}" Command="{Binding Command}" Margin="0" MinWidth="80"
-                                            AutomationProperties.Name="{Binding Title}"/>
-                                    <StackPanel>
-                                        <TextBlock Text="{Binding Title}" FontWeight="SemiBold"/>
-                                        <TextBlock Text="{Binding Description}" Style="{StaticResource Subtle}" FontSize="13" TextWrapping="Wrap"/>
+                                    <Button DockPanel.Dock="Right" Content="Choose apps..." Command="{Binding UninstallCommand}" Margin="0" VerticalAlignment="Center"/>
+                                    <StackPanel Margin="0,0,16,0">
+                                        <TextBlock Text="Uninstall apps" FontWeight="SemiBold"/>
+                                        <TextBlock Text="Runs each app's own uninstaller, then checks it really went." Style="{StaticResource Subtle}" FontSize="13"/>
                                     </StackPanel>
                                 </DockPanel>
                             </Border>
-                        </DataTemplate>
-                    </ItemsControl.ItemTemplate>
-                </ItemsControl>
-
-                <TextBlock Text="Information" Style="{StaticResource GroupHeading}" Margin="0,26,0,6"/>
-                <ItemsControl ItemsSource="{Binding Info}" Focusable="False">
-                    <ItemsControl.ItemTemplate>
-                        <DataTemplate>
-                            <Border Style="{StaticResource Card}" Padding="16,10" Margin="0,0,0,6">
+                            <Border Style="{StaticResource Card}">
                                 <DockPanel>
-                                    <Button DockPanel.Dock="Right" Content="{Binding ButtonText}" Command="{Binding Command}" Margin="0" MinWidth="80"
-                                            AutomationProperties.Name="{Binding Title}"/>
-                                    <StackPanel>
-                                        <TextBlock Text="{Binding Title}" FontWeight="SemiBold"/>
-                                        <TextBlock Text="{Binding Description}" Style="{StaticResource Subtle}" FontSize="13"/>
+                                    <Button DockPanel.Dock="Right" Content="Choose apps..." Command="{Binding BloatCommand}" Margin="0" VerticalAlignment="Center"/>
+                                    <StackPanel Margin="0,0,16,0">
+                                        <TextBlock Text="Remove preinstalled apps" FontWeight="SemiBold"/>
+                                        <TextBlock Text="Optional apps that came with Windows, such as News or Solitaire. Reinstall any time from the Store." Style="{StaticResource Subtle}" FontSize="13"/>
                                     </StackPanel>
                                 </DockPanel>
                             </Border>
-                        </DataTemplate>
-                    </ItemsControl.ItemTemplate>
-                </ItemsControl>
-            </StackPanel>
-        </ScrollViewer>
+                        </StackPanel>
+                    </ScrollViewer>
+                </TabItem>
+                <TabItem Header="Network" Style="{StaticResource PageTab}">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+                        <StackPanel Margin="32,8,32,24" MaxWidth="760">
+                            <ItemsControl ItemsSource="{Binding Network}" Focusable="False" ItemTemplate="{StaticResource ToolRow}"/>
+                        </StackPanel>
+                    </ScrollViewer>
+                </TabItem>
+                <TabItem Header="Information" Style="{StaticResource PageTab}">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+                        <StackPanel Margin="32,8,32,24" MaxWidth="760">
+                            <ItemsControl ItemsSource="{Binding Info}" Focusable="False" ItemTemplate="{StaticResource ToolRow}"/>
+                        </StackPanel>
+                    </ScrollViewer>
+                </TabItem>
+            </TabControl>
+        </Grid>
     </DataTemplate>
 
     <!-- ================= About ================= -->
