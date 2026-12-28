@@ -19,4 +19,14 @@
     <SolidColorBrush x:Key="WarnText" Color="#5C4A00"/>
     <SolidColorBrush x:Key="ErrorText" Color="#B3261E"/>
     <SolidColorBrush x:Key="SuccessText" Color="#0F6B0F"/>
+    <!-- LAN speed grade: green / amber / red, grey when not graded -->
+    <SolidColorBrush x:Key="GradeGood" Color="#107C10"/>
+    <SolidColorBrush x:Key="GradeFair" Color="#C27C0E"/>
+    <SolidColorBrush x:Key="GradePoor" Color="#C42B1C"/>
+    <SolidColorBrush x:Key="GradeNone" Color="#6E6E6E"/>
+    <SolidColorBrush x:Key="GradeGlyph" Color="#FFFFFF"/>
+    <SolidColorBrush x:Key="GradeGoodTint" Color="#DFF6DD"/>
+    <SolidColorBrush x:Key="GradeFairTint" Color="#FFF4CE"/>
+    <SolidColorBrush x:Key="GradePoorTint" Color="#FDE7E9"/>
+    <SolidColorBrush x:Key="GradeNoneTint" Color="#F0F0F0"/>
 </ResourceDictionary>

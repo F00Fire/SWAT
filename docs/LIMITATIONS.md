@@ -61,3 +61,22 @@ Rule from the spec: say what SWAT can inspect, what it changed, what it could no
 - **Drive health:** health and status only; temperature and wear counters aren't read.
 - **Monthly reminder:** points at SWAT.exe's current location; turn it on again if you move the file.
 - **Store app list and preinstalled apps** use Windows PowerShell with scripts built into SWAT (no user scripts).
+## LAN speed test (2026.12.19.1)
+- Needs S.W.A.T. on both PCs, on the same network, IPv4 only. It refuses anything that isn't a private or link-local address, so it never tests across the internet.
+- The first time a PC waits, Windows Firewall may ask to allow S.W.A.T. (choose Private networks, then Allow); on a standard account that needs an administrator. SWAT never changes firewall rules itself.
+- The 4-number PIN only pairs the two PCs. It is short on purpose, so someone on the same network could in theory guess it; that is why the wait ends after 3 wrong PINs, stops after one test or 3 minutes, and carries only random test data. Nothing is encrypted and nothing but test data is sent.
+- Finding by PIN uses a UDP broadcast. Some routers (guest Wi-Fi, "AP isolation") and VLANs block it or block PC-to-PC traffic altogether; then typing the address shown on the waiting PC may also fail, and the result will say it couldn't reach the PC.
+- One TCP stream for 5 seconds each way. That fills a 1 Gbit/s link but can read low on 10 Gbit/s links. Wi-Fi results vary a lot from second to second.
+- If this PC has several adapters (for example WSL or VPN), the one that reaches your router is used for the address shown.- **Dedicated test server:** open to any PC on the local network with no PIN, so anyone on that network can run a test against it while it's ticked. It stays on only while the LAN window is open and ticked. Up to 20 PCs can wait (2 per PC); each waits at most 10 minutes. It only sends random test data.
+- The server list comes from a broadcast, so servers behind other routers, VLANs or "AP isolation" won't appear.
+
+## Network and connection tools (2026.12.28.1)
+- **Bluetooth:** only paired devices are listed. Leftover hidden entries that Device Manager keeps for devices removed long ago aren't shown; they can't connect to the PC. Removal can't be undone; pair the device again to use it.
+- **Bluetooth:** a device whose connected state Windows doesn't report is treated as connected and can't be removed here. Use Settings > Bluetooth & devices for it.
+- **Network drives:** Windows doesn't let any app read a saved Windows login's password, so S.W.A.T. shows the username only. Change login replaces the saved login; the old one can't be brought back.
+- **Network drives:** Change login closes every open connection to that server so the new login can be used. Other drives on the same server show as disconnected until they're opened again. Files open on the server from this PC may need saving first.
+- **Network drives:** only drives mapped for the signed-in user are listed. Drives mapped from an administrator window, or by a login script for all users, may not appear.
+- **Network drives:** the saved login is written for the server name exactly as it appears in the drive path. A login saved under another name for the same server (for example its IP address) is left alone.
+- **Saved logins:** only Windows logins for servers and PCs are listed (the "Windows credentials" in Credential Manager). Website and app sign-ins are left alone.
+- **Saved logins:** after one is removed, Windows first tries your own sign-in on that server. If the server refuses it, the password box can say "incorrect" before you type anything. Type that server's username and password and tick "Remember my credentials".
+- **Saved logins:** if Windows keeps using the old login after removal, sign out and back in.

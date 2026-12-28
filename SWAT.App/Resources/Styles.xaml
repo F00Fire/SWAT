@@ -139,6 +139,15 @@
         <Setter Property="MinHeight" Value="32"/>
     </Style>
 
+    <Style TargetType="PasswordBox">
+        <Setter Property="Background" Value="{DynamicResource InputBg}"/>
+        <Setter Property="Foreground" Value="{DynamicResource TextPrimary}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource InputBorder}"/>
+        <Setter Property="CaretBrush" Value="{DynamicResource TextPrimary}"/>
+        <Setter Property="Padding" Value="8,6"/>
+        <Setter Property="MinHeight" Value="32"/>
+    </Style>
+
     <Style TargetType="ProgressBar">
         <Setter Property="Foreground" Value="{DynamicResource Accent}"/>
         <Setter Property="Background" Value="{DynamicResource ChipBg}"/>

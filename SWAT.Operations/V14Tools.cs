@@ -311,6 +311,7 @@ namespace SWAT.Operations
             reg.Register(new ScheduledTaskToggleFeature(s));
             reg.Register(new IconCacheFeature(s));
             reg.Register(new NetworkResetFeature(s));
+            reg.Register(new BluetoothRemoveFeature(s));
             reg.Register(new ServicesInfoFeature(s));
             reg.Register(new PermissionsInfoFeature(s));
             reg.Register(new BrokenListingRestoreFeature(s));

@@ -21,7 +21,12 @@
 | APP.UNINSTALL | Tools > Apps > Uninstall apps | Choose apps... picker | Uninstall selected | No |
 | APP.BLOAT_SCAN / APP.BLOAT_REMOVE | Tools > Apps > Remove preinstalled apps | Choose apps... picker | Remove selected apps | No |
 | SYS.INFO, SYS.DRIVES, SYS.SMART, SYS.RESTORE_STATUS | Tools > Information > PC details | Show | Read-only | No |
-| NET.DIAGNOSTICS, START.INVENTORY, APP.INVENTORY, START.SERVICES, PRIV.PERMISSIONS, PERF.RESOURCE, NET.PORTCHECK | Tools > Information | Show / Test / Check | Read-only | No |
+| NET.BT_REMOVE | Tools > Network and connection tools > Bluetooth devices | Open... (one window): tick list, Remove selected / Remove all not connected | Confirm, then remove | No |
+| NET.LOGINS | Tools > Network and connection tools > Saved network logins | Open... (one window): tick list, Remove selected / Remove all... | Confirm, then remove | No |
+| NET.DRIVES | Tools > Network and connection tools > Mapped network drives | Open... (one window): per drive Change login... / Remove... | Save and reconnect / Remove drive | No |
+| NET.DIAGNOSTICS, NET.PORTCHECK | Tools > Network and connection tools | Test / Check | Read-only | No |
+| START.INVENTORY, APP.INVENTORY, START.SERVICES, PRIV.PERMISSIONS, PERF.RESOURCE | Tools > Information | Show / Test / Check | Read-only | No |
+| NET.LANSPEED | Tools > Network and connection tools > Test LAN speed between two PCs | Open... (one window). Host: "Make this PC a dedicated test server" tick box, or Wait for a test (PIN). Test: pick a server or type a PIN | Tick box / Wait for a test / Run speed test | No |
 | SYS.SCHEDULE | Tools > Information > Monthly check-up reminder | Turn on / Turn off | Single toggle button | No |
 | HISTORY.VIEW / HISTORY.UNDO, logs | About > Advanced | History and undo... | Undo selected | No (results screens offer Undo only for the batch just run) |
 | ABOUT.VERSION, ABOUT.UPDATE, ABOUT.DOCS | About | Check for Updates, Help | | No |

@@ -2,6 +2,45 @@
 
 Version format: `YYYY.MM.DD.N` (build date plus same-day revision). The version is set once in `Directory.Build.props`.
 
+## 2026.12.28.2
+First release published since 2026.12.13.4. It also includes everything listed below for 2026.12.19.1 to 2026.12.28.1: the LAN speed test, Bluetooth device cleanup and the mapped network drive tools.
+
+- **Saved network logins** (`NET.LOGINS`, Tools > Network and connection tools). Lists every server or PC Windows has saved a username and password for, with the username, when it was saved, which mapped drives use it and whether it's connected. **Remove selected** removes only the ticked ones; **Remove all...** removes every listed one. Open connections to those servers are closed first; mapped drives stay mapped. Passwords are never read. This covers servers opened through File Explorer, which the mapped drives window can't show.
+- **Fixed: Bluetooth devices could never be removed.** The connected state always read as "unknown", which SWAT treats as not removable.
+- **Fixed: disconnecting a drive could close files that were open on it.** SWAT no longer forces a disconnect. It reports that files are open and changes nothing.
+- **Fixed: Mapped network drives showed your Windows account as the username** for drives that actually use a saved login.
+
+## 2026.12.28.1
+- **New group: Tools > Network and connection tools.** Test my connection, Check a website or port and Test LAN speed moved here from Information, next to the two new tools, so every network tool is in one place.
+- **Bluetooth devices** (`NET.BT_REMOVE`). Lists every device paired with this PC (classic and Bluetooth LE) and whether it's connected. Tick old devices and click **Remove selected**, or **Remove all not connected**. Devices that are connected (or whose state Windows doesn't report) can't be ticked, and each device is checked again just before removal. Uses Windows' own pairing API, the same as Settings; no administrator rights needed. The confirmation says removal can't be undone and how to pair again. Afterwards S.W.A.T. checks the devices are really gone.
+- **Mapped network drives.** Lists each drive letter, path, whether it's connected, and the username it uses (from the mapping or the saved Windows login). Windows doesn't let apps read saved passwords, so none are shown.
+  - **Change login...** for when a password changed and Windows only says there's a problem: closes every open connection to that server (including the hidden one behind "multiple connections to a server... are not allowed"), reconnects the drive with the username and password you type, and saves that login for next sign-in. If the new login is refused, the drive mapping is put back and the old saved login is left alone.
+  - **Remove...** disconnects the drive and stops Windows reconnecting it, and optionally deletes the saved login for that server (kept if another drive still uses it). The path is shown so the drive can be mapped again, and both actions are written to the S.W.A.T. log without the password.
+  - The password is only passed to Windows. S.W.A.T. never logs, stores or shows it.
+- Password boxes now match the app's text box style.
+- 26 new tests (drive login order, wrong-password rollback, other servers untouched, saved login kept while shared, error wording, password never logged; Bluetooth ID validation, connected devices never removed, re-check before removal, verify after removal). Read-only checks against the real Bluetooth and drive lists are skipped on the CI build machine.
+
+## 2026.12.27.2
+- **LAN speed test results open in their own window** instead of below the controls, where they could fall outside the window. The LAN window keeps a one-line summary with a **Show result** link.
+- **Green / amber / red grade.** The result is compared with the slower of the two PCs' network adapters (each PC now tells the other what speed its adapter reports, so both PCs show the same grade). **Good** (green): on a cable at least 70% of the adapter speed and under 2 ms delay; on Wi-Fi at least 45% and under 10 ms, because Wi-Fi reports its best possible rate. **Fair** (amber): 40-70% on a cable (20-45% on Wi-Fi) or a higher delay; the window says this is often other traffic on the network and to try again. **Poor** (red): below that, a long delay, or a cable connection running under 1 Gbit/s (a common sign of a damaged cable, loose plug or old port). Each number has its own coloured dot, word and bar, and the window lists what to check. A test against this same PC is not graded.
+- Dedicated servers show the grade word in their recent-tests list.
+- Both PCs need this version: the test now exchanges adapter speeds, which older versions don't understand.
+- 18 new tests (grading thresholds for cable and Wi-Fi, dropped 100 Mbit/s link, unknown adapter speeds, same PC, same grade on both PCs, adapter-speed encoding).
+
+## 2026.12.27.1
+- **LAN speed test: dedicated test server.** A tick box, "Make this PC a dedicated test server", turns the PC into a host anyone on the local network can test against with no PIN. One test runs at a time; other PCs wait in line in arrival order, see "You're next" / "N tests ahead", and their test starts by itself. A PC that gives up or disappears leaves the line. The server keeps running (and lists recent results) until you untick it or close the window.
+- **Choosing a server.** The testing PC lists every dedicated server on the network by name, address and state (free / busy, N waiting) and you pick one; with exactly one it is pre-selected. A Refresh link searches again. If two PCs happen to wait with the same PIN, both are listed so you can choose.
+- The PIN host is unchanged and still available. A PC can be a PIN host or a dedicated server, not both at once.
+- Limits: up to 20 PCs waiting, 2 per PC; 10-minute maximum wait; local-network addresses only; names cleaned before they're shown; discovery answers rate-limited.
+- Fixes from an on-screen check: a server reachable through two network adapters (for example Ethernet and WSL) is listed once; a test against this same PC says the data never left the PC instead of reporting it as network speed; the tester section is hidden while this PC is a server.
+- CI release build now skips the grouping and LAN adapter tests that read the real machine.
+- 13 new tests (duplicate server listing, queue order and messages, leaving the line, full line, per-PC limit, outside-network and wrong-host refusal, stopping with people waiting, listing one/several servers with state, malformed answers, same-PIN choice, name cleaning).
+
+## 2026.12.19.1
+- **Tools > Information > Test LAN speed between two PCs** (`NET.LANSPEED`). Run S.W.A.T. on two PCs on the same network: the first clicks **Wait for a test** and shows a **4-number PIN**; the second types the PIN and clicks **Run speed test**. The second PC finds the first automatically (UDP broadcast on the local network); typing `192.168.1.20-4821` works if the network blocks that. About 15 seconds: delay, speed to the other PC, speed from the other PC. Both PCs show the same numbers.
+- Safety: listens only while you've clicked Wait (3 minutes, one test, then stops); only accepts connections from private/link-local addresses; stops after 3 wrong PINs; the PIN is proven with an HMAC challenge and never sent; only random test data is sent; no firewall changes are made.
+- 31 new tests using real sockets (wrong PIN, lock-out, outside-network refusal, garbage and oversized frames, impostor server, discovery with right/wrong PIN, timeout, stop).
+
 ## 2026.12.13.4
 - **My Preferences > Windows appearance: Never group files in folders** (`EXP.GROUPING`, best effort). Turns grouping off in saved folder views that group and sets a no-grouping default for the main folder types; exact undo; on-screen check after applying (a "No" undoes it). 6 new tests (5 logic, 1 read-only check of this PC's folder views).
 

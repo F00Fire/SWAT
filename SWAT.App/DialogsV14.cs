@@ -181,6 +181,21 @@ namespace SWAT.App
             return w.ShowDialog() == true ? vm.SelectedIds : null;
         }
 
+        public static void LanSpeed(AppServices app)
+        {
+            var vm = new LanSpeedViewModel(app);
+            var w = new LanSpeedWindow { Owner = Dialogs.Owner, DataContext = vm };
+            w.Closed += (s, e) => vm.Dispose();
+            w.Loaded += async (s, e) => await vm.RefreshHostsAsync(); // read-only: asks the local network which test servers exist
+            // After the test has fully finished (busy state cleared), show the result in its own window.
+            vm.ResultReady += r => w.Dispatcher.BeginInvoke(new Action(() =>
+            {
+                if (!w.IsLoaded) return;
+                new LanResultWindow { Owner = w, DataContext = r }.ShowDialog();
+            }), System.Windows.Threading.DispatcherPriority.Background);
+            w.ShowDialog();
+        }
+
         public static void FileReview(AppServices app)
         {
             var vm = new FileReviewViewModel(app);
@@ -209,5 +224,15 @@ namespace SWAT.App
     public partial class FileReviewWindow : Window
     {
         public FileReviewWindow() { InitializeComponent(); }
+    }
+
+    public partial class LanSpeedWindow : Window
+    {
+        public LanSpeedWindow() { InitializeComponent(); }
+    }
+
+    public partial class LanResultWindow : Window
+    {
+        public LanResultWindow() { InitializeComponent(); }
     }
 }

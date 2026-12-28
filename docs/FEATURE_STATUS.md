@@ -1,4 +1,4 @@
-# Feature status (spec v1.4, build 2026.12.13.4)
+# Feature status (spec v1.4, build 2026.12.27.1)
 
 Key: **Done** = real handler, support gating, UI in its one location, verification, error handling and automated tests. **Done (Settings route)** = SWAT shows state and opens the official Windows page because there is no verified supported method. **Partial** / **Missing** / **Blocked** / **Unverified** as in spec section 11.
 
@@ -75,6 +75,9 @@ Automated tests: `dotnet test SWAT.Tests` → 151 passed, 0 failed.
 | NET.RESET | E | Done (Unverified) | `netsh winsock reset` + `netsh int ip reset`, admin, restart required; never auto-restarts. Not run on a real PC. |
 | NET.DNS | E/X | Done (Settings route) | Link to advanced network settings. |
 | NET.PORTCHECK | E | Done | One TCP connection to a user-typed host; input validated. |
+| NET.BT_REMOVE | E | Done (Unverified removal) | `Operations/NetworkTools.cs`, `App/BluetoothWindow.xaml`. Listing read-only on the real PC (found one paired classic device, not connected). Removal uses Windows' DeviceInformation.Pairing.UnpairAsync and was not run on a real device; 10 tests with a scripted fake, plus 1 read-only check on the real PC. |
+| NET.LOGINS | E | Done (removal not run on a real login) | `Operations/NetworkTools.cs`, `App/NetworkLoginsWindow.xaml`. Listing read-only on the real PC (5 saved logins shown). Remove tested with a fake drive layer. |
+| NET.DRIVES | E | Done (Unverified changes) | `Windows/NetworkDriveApi.cs` (WNet + Credential Manager), `Operations/NetworkTools.cs`, `App/NetworkDrivesWindow.xaml`. Listing read-only on the real PC (no drives mapped there). Change login and Remove were not run against a real server; 14 tests with a fake drive layer, plus 1 read-only check on the real PC. |
 
 ## 6G Maintenance and history
 | ID | Status | Evidence |
@@ -85,6 +88,11 @@ Automated tests: `dotnet test SWAT.Tests` → 151 passed, 0 failed.
 | SYS.COMPARE | Done | Built into My Preferences (differences shown inline). |
 | SYS.SCHEDULE | Done (manual check pending) | Opt-in four-weekly reminder task that only opens SWAT at Clean & Fix. Status read on the real PC; turning it on was not tested. |
 | SYS.EXPORT_REPORT | Partial | History export (redacted) exists; no combined system report. |
+
+## Added after spec v1.4 (your request)
+| ID | Status | Evidence |
+|---|---|---|
+| NET.LANSPEED | Done with two copies on one PC (PIN host and dedicated server with queue, seen on screen; no firewall prompt appeared); Unverified between two real PCs | `Operations/LanSpeed.cs`, `LanDiscovery.cs`, `App/LanSpeedWindow.xaml`. 65 tests (real sockets, plus grading). Results open in a popup with a green/amber/red grade against the slower adapter; the popup layout was checked by rendering it in the light and dark themes, not yet seen after a real two-PC test. Not yet run between two PCs; the Windows Firewall prompt and broadcast discovery on a real network are the parts to check. Single TCP stream, so very fast links (10 Gbit/s) may read low. |
 
 ## 6H Defaults, profiles, About
 | ID | Status | Evidence |

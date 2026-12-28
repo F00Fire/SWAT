@@ -93,3 +93,34 @@ Machines for release: Windows 11 Home and Pro, 25H2 and 26H2, standard and admin
 | H9 | Reset network settings | Strong warning; Restart Windows requested; no automatic restart |
 | H10 | Monthly reminder on, check Task Scheduler, off | Task created and removed |
 Read-only adapter checks (Store apps, tasks, power plans, services, permissions, browsers, reminder status) passed on Windows 11 Home 26300 via `V14WindowsTests`.
+## I. LAN speed test (needs two PCs on one network)
+| # | Check | Expected |
+|---|---|---|
+| I1 | PC A: Tools > Test LAN speed > Wait for a test | Windows may show a firewall prompt (Allow on Private); a 4-number PIN appears |
+| I2 | PC B: type the PIN, Run speed test | Finds PC A by itself; about 15 s; both PCs show the same speeds and delay |
+| I3 | PC B: type a wrong PIN | Clear message; PC A still waits; after 3 wrong PINs PC A stops |
+| I4 | Don't connect for 3 minutes | PC A stops waiting by itself |
+| I5 | Close the window while waiting | Listening stops (no S.W.A.T. port open afterwards) |
+| I6 | Wired gigabit link | Roughly 900+ Mbit/s each way |
+| I7 | Guest Wi-Fi / isolated network | Plain "couldn't find / couldn't reach" message, no crash |
+| I8 | PC A: tick "Make this PC a dedicated test server" | Status "Ready"; stays on until unticked or the window closes |
+| I9 | PCs B and C: open the LAN window | Both list PC A by name; B and C run tests at the same time | B tests first; C shows "You're next" then tests by itself; A lists both results |
+| I10 | Two dedicated servers on one network | Both listed; picking either works |
+| I11 | PC B closes its window while waiting in line | It leaves the line; the next PC still tests |
+| I12 | Finish a test between two cabled 1 Gbit/s PCs | A result window opens on both PCs with the same grade (expected Good), three coloured rows and a Close button; the LAN window shows a one-line summary and Show result reopens it |
+| I13 | Repeat with one PC on Wi-Fi, or with a large download running | Grade drops to Fair or Poor with reasons listed; both PCs agree |
+
+## J. Network and connection tools (2026.12.28.1)
+| # | Check | Expected |
+|---|---|---|
+| J1 | Tools > Network and connection tools > Bluetooth devices > Open... | Lists every paired device with "Not connected" or "Connected now"; connected ones can't be ticked. Read-only until you click Remove |
+| J2 | Tick a device you no longer use, Remove selected | Confirmation says it can't be undone and how to pair again; device disappears from the list and from Settings > Bluetooth & devices |
+| J3 | Remove all not connected | Only devices that aren't connected are offered; a connected keyboard or mouse stays |
+| J4 | Turn a device on between listing and removing | Reported as "connected right now", not removed |
+| J5 | Mapped network drives > Open... | Lists each drive letter, path, connected state and username; no password is shown anywhere |
+| J6 | Change the password on the NAS, then Change login... with the new password | Drive reconnects; after a restart it reconnects by itself without asking |
+| J7 | Change login... with a wrong password | "Username or password is wrong"; the drive is still listed (not connected) and the old saved login is unchanged |
+| J9 | Saved network logins > Open... | Lists every server with a saved Windows login, its username and date; no password shown |
+| J10 | Tick one server, Remove selected | Only that login goes; other servers stay connected; opening that server asks for the password again |
+| J11 | Same with a file open on that server | The file is not closed; the message says it's still connected |
+| J8 | Remove... a drive | Confirmation shows the path; the drive leaves File Explorer and doesn't come back after a restart; saved login deleted only if no other drive uses that server |

@@ -20,4 +20,14 @@
     <SolidColorBrush x:Key="WarnText" Color="{DynamicResource {x:Static SystemColors.WindowTextColorKey}}"/>
     <SolidColorBrush x:Key="ErrorText" Color="{DynamicResource {x:Static SystemColors.WindowTextColorKey}}"/>
     <SolidColorBrush x:Key="SuccessText" Color="{DynamicResource {x:Static SystemColors.WindowTextColorKey}}"/>
+    <!-- LAN speed grade: the word (Good/Fair/Poor) carries the meaning in high contrast -->
+    <SolidColorBrush x:Key="GradeGood" Color="{DynamicResource {x:Static SystemColors.HighlightColorKey}}"/>
+    <SolidColorBrush x:Key="GradeFair" Color="{DynamicResource {x:Static SystemColors.HighlightColorKey}}"/>
+    <SolidColorBrush x:Key="GradePoor" Color="{DynamicResource {x:Static SystemColors.HighlightColorKey}}"/>
+    <SolidColorBrush x:Key="GradeNone" Color="{DynamicResource {x:Static SystemColors.HighlightColorKey}}"/>
+    <SolidColorBrush x:Key="GradeGlyph" Color="{DynamicResource {x:Static SystemColors.HighlightTextColorKey}}"/>
+    <SolidColorBrush x:Key="GradeGoodTint" Color="{DynamicResource {x:Static SystemColors.WindowColorKey}}"/>
+    <SolidColorBrush x:Key="GradeFairTint" Color="{DynamicResource {x:Static SystemColors.WindowColorKey}}"/>
+    <SolidColorBrush x:Key="GradePoorTint" Color="{DynamicResource {x:Static SystemColors.WindowColorKey}}"/>
+    <SolidColorBrush x:Key="GradeNoneTint" Color="{DynamicResource {x:Static SystemColors.WindowColorKey}}"/>
 </ResourceDictionary>

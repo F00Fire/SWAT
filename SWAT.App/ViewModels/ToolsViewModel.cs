@@ -72,21 +72,30 @@ namespace SWAT.App.ViewModels
             Info = new ObservableCollection<InfoToolViewModel>
             {
                 MakeInfo("PC details", "Windows version, hardware, drives, drive health and System Restore.", "Show", ShowPcDetailsAsync),
-                MakeInfo("Test my connection", "Checks that your router and DNS servers answer.", "Test", () => ShowFeatureAsync(NetworkDiagnosticsFeature.FeatureId, "Network test")),
                 MakeInfo("Everything that starts with Windows", "Includes apps for all users. Turn your own apps on or off in My Preferences.", "Show", () => ShowFeatureAsync(StartupInventoryFeature.FeatureId, "Startup apps")),
                 MakeInfo("Installed apps", "Desktop and Microsoft Store apps with versions.", "Show", ShowInstalledAppsAsync),
                 MakeInfo("Background services", "Services from other companies (read-only).", "Show", () => ShowFeatureAsync(ServicesInfoFeature.FeatureId, "Background services")),
                 MakeInfo("Camera, microphone and location", "Which of these apps are allowed to use.", "Show", () => ShowFeatureAsync(PermissionsInfoFeature.FeatureId, "App permissions")),
-                MakeInfo("What the PC is doing now", "Processor, memory and network use, measured once.", "Show", ShowResourcesAsync),
-                MakeInfo("Check a website or port", "Tests whether a site you name answers.", "Check", CheckPortAsync)
+                MakeInfo("What the PC is doing now", "Processor, memory and network use, measured once.", "Show", ShowResourcesAsync)
             };
             Info.Add(_reminder);
+
+            Network = new ObservableCollection<InfoToolViewModel>
+            {
+                new InfoToolViewModel { Title = "Bluetooth devices", Description = "Every device paired with this PC. Remove old ones, or all that aren't connected.", ButtonText = "Open...", Command = new RelayCommand(_ => NetworkDialogs.Bluetooth(_app)) },
+                new InfoToolViewModel { Title = "Saved network logins", Description = "Every server Windows has a saved password for. Remove one that keeps saying the password is wrong, or all of them.", ButtonText = "Open...", Command = new RelayCommand(_ => NetworkDialogs.SavedLogins(_app)) },
+                new InfoToolViewModel { Title = "Mapped network drives", Description = "See the username each drive uses, change a drive's login after a password change, or remove a drive.", ButtonText = "Open...", Command = new RelayCommand(_ => NetworkDialogs.NetworkDrives(_app)) },
+                MakeInfo("Test my connection", "Checks that your router and DNS servers answer.", "Test", () => ShowFeatureAsync(NetworkDiagnosticsFeature.FeatureId, "Network test")),
+                MakeInfo("Check a website or port", "Tests whether a site you name answers.", "Check", CheckPortAsync),
+                new InfoToolViewModel { Title = "Test LAN speed between two PCs", Description = "Both PCs run S.W.A.T. Pick a test server from a list, or use a 4-number PIN.", ButtonText = "Open...", Command = new RelayCommand(_ => DialogsV14.LanSpeed(_app)) }
+            };
             var __ = RefreshReminderAsync();
         }
 
         public ObservableCollection<SelectableViewModel> Repairs { get; private set; }
         public ObservableCollection<SelectableViewModel> Updates { get; private set; }
         public ObservableCollection<InfoToolViewModel> Info { get; private set; }
+        public ObservableCollection<InfoToolViewModel> Network { get; private set; }
         public ICommand RunRepairsCommand { get; private set; }
         public ICommand CheckUpdatesCommand { get; private set; }
         public ICommand UpdateSelectedCommand { get; private set; }

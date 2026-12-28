@@ -8,6 +8,7 @@
     <app:StringToVisibilityConverter x:Key="StrToVis"/>
     <app:CountToVisibilityConverter x:Key="CountToVis"/>
     <app:ZeroCountToVisibilityConverter x:Key="ZeroToVis"/>
+    <app:GradeBrushConverter x:Key="GradeBrush"/>
 
     <!-- ================= My Preferences ================= -->
     <DataTemplate DataType="{x:Type vm:PreferenceRowViewModel}">
@@ -318,6 +319,24 @@
                         </StackPanel>
                     </DockPanel>
                 </Border>
+
+                <TextBlock Text="Network and connection tools" Style="{StaticResource GroupHeading}" Margin="0,26,0,6"/>
+                <ItemsControl ItemsSource="{Binding Network}" Focusable="False">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border Style="{StaticResource Card}" Padding="16,10" Margin="0,0,0,6">
+                                <DockPanel>
+                                    <Button DockPanel.Dock="Right" Content="{Binding ButtonText}" Command="{Binding Command}" Margin="0" MinWidth="80"
+                                            AutomationProperties.Name="{Binding Title}"/>
+                                    <StackPanel>
+                                        <TextBlock Text="{Binding Title}" FontWeight="SemiBold"/>
+                                        <TextBlock Text="{Binding Description}" Style="{StaticResource Subtle}" FontSize="13" TextWrapping="Wrap"/>
+                                    </StackPanel>
+                                </DockPanel>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
 
                 <TextBlock Text="Information" Style="{StaticResource GroupHeading}" Margin="0,26,0,6"/>
                 <ItemsControl ItemsSource="{Binding Info}" Focusable="False">

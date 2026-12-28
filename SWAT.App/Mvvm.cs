@@ -110,6 +110,18 @@ namespace SWAT.App
         public object ConvertBack(object v, Type t, object p, CultureInfo c) { throw new NotSupportedException(); }
     }
 
+    /// <summary>LAN speed grade to its theme brush: GradeGood/Fair/Poor/None, or the "Tint" variant when the parameter is "Tint".</summary>
+    public sealed class GradeBrushConverter : IValueConverter
+    {
+        public object Convert(object v, Type t, object p, CultureInfo c)
+        {
+            var level = v is SWAT.Operations.LanGradeLevel ? (SWAT.Operations.LanGradeLevel)v : SWAT.Operations.LanGradeLevel.None;
+            var key = "Grade" + (level == SWAT.Operations.LanGradeLevel.None ? "None" : level.ToString()) + (p as string == "Tint" ? "Tint" : "");
+            return Application.Current == null ? null : Application.Current.TryFindResource(key);
+        }
+        public object ConvertBack(object v, Type t, object p, CultureInfo c) { throw new NotSupportedException(); }
+    }
+
     public sealed class CountToVisibilityConverter : IValueConverter
     {
         public object Convert(object v, Type t, object p, CultureInfo c)
