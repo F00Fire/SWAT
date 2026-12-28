@@ -177,6 +177,9 @@ namespace SWAT.Tests
         public void Version_is_date_formatted_and_matches_website()
         {
             Assert.Matches(@"^\d{4}\.\d{2}\.\d{2}\.\d+$", AppInfo.Version);
+            // What people see: the public version, then the build number in brackets.
+            Assert.Matches(@"^v\d+\.\d+ \(\d{4}\.\d{2}\.\d{2}\.\d+\)$", AppInfo.DisplayVersion);
+            Assert.EndsWith("(" + AppInfo.Version + ")", AppInfo.DisplayVersion);
             Assert.NotNull(AppInfo.BuildDate);
             Assert.Equal("https://andrewcheyne.com/downloads/", AppInfo.WebsiteUrl);
         }

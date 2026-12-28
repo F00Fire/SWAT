@@ -103,7 +103,7 @@ namespace SWAT.App.ViewModels
             try
             {
                 var sb = new StringBuilder();
-                sb.AppendLine("S.W.A.T. " + AppInfo.Version + " history");
+                sb.AppendLine("S.W.A.T. " + AppInfo.DisplayVersion + " history");
                 foreach (var r in Rows)
                 {
                     sb.AppendLine(r.When + " | " + r.Name + " | " + r.Status);

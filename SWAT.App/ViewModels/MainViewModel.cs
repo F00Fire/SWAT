@@ -75,7 +75,7 @@ namespace SWAT.App.ViewModels
             }
         }
 
-        public string VersionText { get { return "Version " + AppInfo.Version; } }
+        public string VersionText { get { return AppInfo.DisplayVersion; } }
 
         public Task StartAsync() { return Preferences.LoadAsync(); }
 
@@ -107,7 +107,7 @@ namespace SWAT.App.ViewModels
         public ICommand ClearLogsCommand { get; private set; }
         public string Notice { get { return _notice; } set { Set(ref _notice, value); } }
 
-        public string Version { get { return AppInfo.Version; } }
+        public string Version { get { return AppInfo.DisplayVersion; } }
         public string BuildDate { get { var d = AppInfo.BuildDate; return d.HasValue ? d.Value.ToString("D") : "Unknown"; } }
         public string Website { get { return AppInfo.WebsiteUrl; } }
 

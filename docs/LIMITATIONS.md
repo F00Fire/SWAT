@@ -44,7 +44,7 @@ Rule from the spec: say what SWAT can inspect, what it changed, what it could no
 ## Data and packaging
 - History keeps the newest 200 batches.
 - Saved selections (`Save selection...`) contain feature ids only.
-- The EXE is unsigned; SmartScreen will warn downloaders.
+- The EXE is unsigned, so SmartScreen warns downloaders, and each new build starts with no reputation. Windows 11 PCs with Smart App Control turned on may block it with no "Run anyway" option. Signing would not remove the warning at once; reputation builds up over time.
 - Visual checks (scaling, dark/high contrast, keyboard, Narrator) are on the manual test plan and not yet done.
 
 ## Added in 2026.12.13.3 (spec v1.4)

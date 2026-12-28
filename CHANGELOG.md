@@ -1,6 +1,19 @@
 # S.W.A.T. change log
 
-Version format: `YYYY.MM.DD.N` (build date plus same-day revision). The version is set once in `Directory.Build.props`.
+Versions are shown as `v1.0 (YYYY.MM.DD.N)`: the public version, then the build number (build date plus same-day revision). Both are set in `Directory.Build.props`.
+
+## v1.0 (2026.12.28.5)
+First public release.
+
+S.W.A.T. is a free, open source, portable tool for Windows 11 and Windows 10 22H2 (Home and Pro, 64-bit). One EXE, no installer, no account, no ads, no telemetry.
+
+- **My Preferences:** set appearance, File Explorer, privacy, startup apps, power plan and default browser in one go, save them as profiles, and undo.
+- **Clean & Fix:** temporary files, picture previews, browser caches, Recycle Bin, broken Installed Apps entries, large and duplicate files.
+- **Tools:** Windows repairs, app updates and uninstalls, Bluetooth devices, saved network logins, mapped drives, LAN speed test and PC information.
+
+Changes since 2026.12.28.4:
+- The version is shown as v1.0 with the build number in brackets.
+- MIT licence added. A copy is included in the download.
 
 ## 2026.12.28.4
 - **Windows 10 22H2 is now a supported version.** It was tested on a real Windows 10 PC with no problems found, so the "support is new" notice is gone.

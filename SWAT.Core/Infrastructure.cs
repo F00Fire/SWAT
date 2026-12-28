@@ -17,7 +17,17 @@ namespace SWAT.Core
         public const string ProductLongName = "Simple Windows Administration Toolkit";
         public const string WebsiteUrl = "https://andrewcheyne.com/downloads/";
 
-        /// <summary>Release version in YYYY.MM.DD.N format (set once in Directory.Build.props).</summary>
+        /// <summary>What people see, for example "v1.0 (2026.12.28.5)": ReleaseName and the build version from Directory.Build.props.</summary>
+        public static string DisplayVersion
+        {
+            get
+            {
+                var a = typeof(AppInfo).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>();
+                return "v" + (a == null ? Version : a.InformationalVersion);
+            }
+        }
+
+        /// <summary>Build version in YYYY.MM.DD.N format (set once in Directory.Build.props). Used in logs, history and release tags.</summary>
         public static string Version
         {
             get

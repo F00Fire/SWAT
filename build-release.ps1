@@ -7,11 +7,12 @@
     dist\SWAT-<version>\SWAT.exe          single portable executable
     dist\SWAT-<version>\SHA256.txt        checksum of SWAT.exe
     dist\SWAT-<version>\RELEASE-NOTES.md  copy of the changelog
+    dist\SWAT-<version>\LICENSE.txt       the MIT licence
     dist\SWAT-<version>.zip               the folder above, zipped for download
     dist\SWAT-<version>-source.zip        source archive (no bin/obj/dist/.git)
 
   Requirements: .NET SDK 8 (or newer) and Windows 11 or Windows 10 22H2 (.NET Framework 4.8 is built in).
-  Nothing is signed. Sign SWAT.exe with your code-signing certificate before public distribution.
+  Nothing is signed (see the Download section of README.md for what users will see).
 #>
 param(
     [switch]$SkipTests
@@ -44,6 +45,7 @@ try {
 
     Copy-Item $exe (Join-Path $out 'SWAT.exe')
     Copy-Item (Join-Path $PSScriptRoot 'CHANGELOG.md') (Join-Path $out 'RELEASE-NOTES.md')
+    Copy-Item (Join-Path $PSScriptRoot 'LICENSE') (Join-Path $out 'LICENSE.txt')
     $hash = (Get-FileHash (Join-Path $out 'SWAT.exe') -Algorithm SHA256).Hash
     "$hash  SWAT.exe" | Set-Content (Join-Path $out 'SHA256.txt') -Encoding ASCII
 
