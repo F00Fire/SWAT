@@ -1,6 +1,6 @@
 # Manual test plan
 
-Automated: `dotnet test SWAT.Tests` (151 tests). Spec v1.3 adds the checks in section G below. This is the manual checklist from spec sections 8 and 9.
+Automated: `dotnet test SWAT.Tests`. This is the manual checklist for what the automated tests can't prove.
 Result stays **Not run** until a person runs it on the stated machine.
 
 Machines for release: Windows 11 Home and Pro, 25H2 and 26H2, standard and administrator account, System Restore on and off.
@@ -8,26 +8,24 @@ Machines for release: Windows 11 Home and Pro, 25H2 and 26H2, standard and admin
 ## A. Shell
 | # | Check | Expected | Result |
 |---|---|---|---|
-| A1 | Launch from a standard account | No UAC prompt, Dashboard shown, nothing next to the EXE | Pass on dev PC (Win 11 Home 26300): starts, responds, log clean |
-| A2 | Version | `2026.12.13.1` in sidebar and About | Not run |
+| A1 | Launch from a standard account | No UAC prompt, My Preferences shown, nothing next to the EXE | Pass on dev PC (Win 11 Home 26300): starts, responds, log clean |
+| A2 | Version | `v1.0 (build)` in the sidebar and About | Not run |
 | A3 | 100% and 150% scaling at 1280x720 | No clipped controls | Not run |
 | A4 | Dark, light, high contrast | Readable, focus visible. Window background follows theme (fixed 2026.12.13.1) | Not run |
 | A5 | Check for Updates | Opens site only on click | Not run |
-| A6 | Search "dns", "startup", "chrome" | Results across categories | Not run |
-| A7 | Keyboard only incl. Run window | Focus starts on Cancel | Not run |
-| A8 | Narrator | Card names, Select checkboxes, choice items announced | Not run |
+| A7 | Keyboard only, including the confirmation windows | For deletions and high-risk tools, focus starts on Cancel | Not run |
+| A8 | Narrator | Tick boxes, buttons and drop-downs are read with their names | Not run |
 | A9 | Network disconnected | App works; WinGet and network test explain failure | Not run |
-| A10 | Scan this PC | Read-only; WinGet/network tests skipped and noted | Not run |
-| A11 | Save selection, Clear, Load selection | Same items reselected; nothing runs | Not run |
+| A11 | Export My Preferences, then Import on another PC | Choices are listed first; nothing changes until Apply | Not run |
 
 ## B. Settings changes
 | # | Check | Expected | Result |
 |---|---|---|---|
-| B1 | Show extensions / hidden files / Open to This PC | Success + Verified; Restore puts it back | Not run |
+| B1 | Show extensions / hidden files / File Explorer opens to | Apply succeeds; Undo puts it back | Not run |
 | B2 | Align taskbar left | Success; "Restart Explorer..." button; confirm dialog; taskbar moves | Not run |
-| B3 | Advertising ID | Settings > Privacy > General shows it off; Restore turns it back | Not run |
-| B4 | Tips and suggestions | Lists present switches only; Settings shows them off; Restore | Not run |
-| B5 | External change then Restore | Second confirmation | Not run |
+| B3 | Advertising ID | Settings > Privacy > General shows it off; Undo turns it back | Not run |
+| B4 | Tips and suggestions | Lists present switches only; Settings shows them off; Undo | Not run |
+| B5 | External change then Undo | Second confirmation | Not run |
 
 ## C. Cleanup
 | # | Check | Expected | Result |
@@ -35,27 +33,26 @@ Machines for release: Windows 11 Home and Pro, 25H2 and 26H2, standard and admin
 | C1 | Temp files with some files locked | Partial with skipped list; all locked = Failed "Nothing was deleted" | Partial seen on dev PC before the fix; Failed case covered by test |
 | C2 | Recycle Bin with items | Confirmation required; emptied; measured size | Not run |
 | C3 | Thumbnail cache while signed in | Some skipped "in use"; nothing else in the folder deleted | Not run |
-| C4 | Space preview | Each category shown; WU leftovers "Unavailable" | Not run |
+| C4 | Space preview | Each category shows its size; Windows Update cleanup is a link to Storage settings | Not run |
 
 ## D. Administrator actions
 | # | Check | Expected | Result |
 |---|---|---|---|
-| D1 | Select DISM CheckHealth, Run from standard account | One UAC prompt; output streams; result shown; History has the entry | Not run |
-| D2 | Decline the UAC prompt | Actions shown Skipped "permission was declined"; nothing changed | Not run |
-| D3 | SFC with restore point on, System Restore enabled | Restore point first, then SFC streams; Cancel shows "Cannot safely interrupt" | Not run |
+| D1 | Tick "Check Windows for damage", Run selected from a standard account | One UAC prompt; output streams; result shown; History has the entry | Not run |
+| D2 | Decline the UAC prompt | "Administrator permission wasn't given, so nothing ran." | Not run |
+| D3 | Repair Windows system files, System Restore enabled | Restore point first, then SFC streams; Cancel says the repair can't be safely interrupted | Not run |
 | D4 | SFC with System Restore off | Restore point Failed; SFC Skipped; nothing changed | Not run |
-| D5 | As D4 with "Continue without" ticked | SFC runs | Not run |
-| D6 | Second restore point within 24 h | Reported as not created (Windows limit) | Not run |
+| D5 | As D4 with "Stop if a restore point can't be made first" unticked | SFC runs | Not run |
+| D6 | Second restore point within 24 h | Shows "Already have one" | Not run |
 | D7 | Flush DNS | Success; no restore point requested | Not run |
-| D8 | Mixed batch (Flush DNS + Show extensions) | One UAC prompt; both results listed | Not run |
 | D9 | Run SWAT as administrator | No UAC prompt; admin actions run in-process | Not run |
 | D10 | Kill SWAT.exe helper in Task Manager mid-run | Parent reports helper ended; History shows Interrupted | Not run |
 
 ## E. Startup, apps, network, defaults
 | # | Check | Expected | Result |
 |---|---|---|---|
-| E1 | Startup toggle: turn off one app, sign out/in | App does not start; Task Manager shows Disabled; Restore re-enables | Not run |
-| E2 | Installed apps | Matches Settings > Installed apps (desktop apps) | Not run |
+| E1 | Startup toggle: turn off one app, sign out/in | App does not start; Task Manager shows Disabled; Undo re-enables | Not run |
+| E2 | Installed apps | Matches Settings > Installed apps (desktop and Store apps) | Not run |
 | E3 | WinGet updates (online / WinGet missing / first-run agreement) | List / NotInstalled / plain explanation | Not run |
 | E4 | Network test | Gateway and DNS ping results | Not run |
 | E5 | Chrome installed / not installed | Shows current default; opens Default apps / says not installed | Not run |
@@ -67,7 +64,7 @@ Machines for release: Windows 11 Home and Pro, 25H2 and 26H2, standard and admin
 | F1 | Kill SWAT mid-run, restart | Interrupted entry | Automated |
 | F2 | Export history, Clear logs | Works; only `swat-*.log` removed | Not run |
 
-## G. Spec v1.3 simplicity and new features
+## G. Simplicity and new features
 | # | Check | Expected | Result |
 |---|---|---|---|
 | G1 | First run: change two switches, Apply | One click; result shows "2 settings applied"; no advanced screen | Not run |
@@ -78,8 +75,8 @@ Machines for release: Windows 11 Home and Pro, 25H2 and 26H2, standard and admin
 | G6 | Classic right-click menu | Switch on, Apply, Restart File Explorer, right-click: full menu. "Yes" records it; "No" undoes and shows "Not available on this Windows version" | Not run |
 | G7 | Tools batch | Tick DISM check + DNS cache → one UAC prompt → one combined result | Not run |
 | G8 | App updates | Check → tick one → Update selected → one confirmation → only that app updated | Not run |
-| G9 | Duplicate audit | Each function reachable in exactly one place (docs/STATUS.md table) | Reviewed in code; manual Not run |
-## H. Spec v1.4 additions (all Not run unless noted)
+| G9 | Duplicate audit | Each function reachable in exactly one place (docs/UI_ACTION_MAP.md table) | Reviewed in code; manual Not run |
+## H. Later additions (all Not run unless noted)
 | # | Check | Expected |
 |---|---|---|
 | H1 | Close Chrome, tick Chrome cache, Clean Selected | Cache cleared; still signed in to sites; passwords and history intact |

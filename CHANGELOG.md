@@ -95,7 +95,7 @@ Same four screens; every new feature has one location (`docs/UI_ACTION_MAP.md`).
 ## 2026.12.13.2 - Simplicity-first UI (spec v1.3)
 
 ### Interface
-- Replaced the dashboard, feature cards, operation queue, search and filters with four places: **My Preferences** (default), **Clean & Fix**, **Tools**, **About**. Each function has one location and one action (see `docs/STATUS.md`). Old UI kept, uncompiled, in `archive/ui-v1.0/`.
+- Replaced the dashboard, feature cards, operation queue, search and filters with four places: **My Preferences** (default), **Clean & Fix**, **Tools**, **About**. Each function has one location and one action (see `docs/UI_ACTION_MAP.md`). The old UI is no longer built.
 - My Preferences: plain switches and choices grouped as Windows appearance, File Explorer, Privacy, Startup apps, Browser. Saved choices persist and are compared with Windows on every launch. **Apply My Preferences** applies in one click and shows applied / already correct / need your help, one Restart File Explorer button, Done, Details and Undo changes.
 - Clean & Fix: read-only scan starts automatically; one **Clean Selected** with one confirmation; remembers deliberately ticked categories (never the Recycle Bin).
 - Tools: one batch of selected repairs; app updates; uninstall via Windows; read-only information.
@@ -133,7 +133,7 @@ Same four screens; every new feature has one location (`docs/UI_ACTION_MAP.md`).
 `SYS.HEALTH`, `SYS.RESTORE_STATUS`, `SYS.RESTORE_CREATE`, `CLEAN.RECYCLE`, `CLEAN.THUMBNAILS`, `CLEAN.WINUPDATE` (Settings link), `CLEAN.SCAN`, `APP.INVENTORY`, `APP.UPDATES`, `EXP.HOME`, `EXP.START_TASKBAR` (taskbar alignment), `PRIV.ADS_ID`, `PRIV.SUGGESTIONS`, `PRIV.DIAGNOSTICS` / `PRIV.SEARCH_WEB` / `PRIV.ACTIVITY` (Settings links), `START.TOGGLE`, `REPAIR.SFC`, `REPAIR.DISM_CHECK`, `REPAIR.DISM_RESTORE`, `NET.DIAGNOSTICS`, `NET.FLUSHDNS`, `DEFAULT.CHROME` and `DEFAULT.APPEARANCE` (Settings links).
 
 ### Not done in this milestone
-`APP.UNINSTALL`, `APP.UPGRADE` (Settings link instead). `START.IMPACT` (no credible data source). See `docs/FEATURE_MATRIX.md`.
+`APP.UNINSTALL`, `APP.UPGRADE` (Settings link instead). `START.IMPACT` (no credible data source). See `docs/FEATURE_STATUS.md`.
 
 ### Tests
 104 automated tests (was 56): elevation protocol over a real named pipe (refusals, not elevated, bad ids), restore-point stop/continue, SFC/DISM classification and no-kill rule, Recycle Bin, thumbnail safety, app inventory filtering, WinGet parsing, privacy switch presence rule, startup toggle exact restore, profile validation, catalog completeness, plus read-only checks of the new Windows adapters on the real PC.

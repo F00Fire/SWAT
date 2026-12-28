@@ -1,10 +1,10 @@
-# Feature status (spec v1.4, v1.0 build 2026.12.28.5)
+# Feature status (v1.0, build 2026.12.28.6)
 
-Key: **Done** = real handler, support gating, UI in its one location, verification, error handling and automated tests. **Done (Settings route)** = SWAT shows state and opens the official Windows page because there is no verified supported method. **Partial** / **Missing** / **Blocked** / **Unverified** as in spec section 11.
+Key: **Done** = real handler, support gating, UI in its one location, verification, error handling and automated tests. **Done (Settings route)** = SWAT shows state and opens the official Windows page because there is no verified supported method. **Partial**, **Missing**, **Blocked** and **Unverified** mark features that are not complete or not yet proven.
 
 "Real PC" = exercised read-only on the development PC (Windows 11 Home, build 26300.10251, x64, standard user). No feature has been run on 25H2/26H2 Pro, in a VM, or as a different admin account. Everything that **changes** Windows is therefore **Unverified on the target matrix** even where marked Done; see `TEST_PLAN.md`. Windows 10 22H2 support (2026.12.28.3) is covered by tests with a simulated build. The owner then tested it on a real Windows 10 PC and found no problems.
 
-Automated tests: `dotnet test SWAT.Tests` → 266 passed, 0 failed.
+Automated tests: `dotnet test SWAT.Tests` → 273 passed, 0 failed.
 
 ## 6A Cleanup (Clean & Fix)
 | ID | Class | Status | Source | Evidence / next action |
@@ -35,11 +35,11 @@ Automated tests: `dotnet test SWAT.Tests` → 266 passed, 0 failed.
 | ID | Class | Status | Source | Evidence / next action |
 |---|---|---|---|---|
 | EXP.EXTENSIONS / EXP.HIDDENFILES / EXP.HOME | C | Done | `PreferenceCatalog.cs` | Both directions, exact undo, policy lock. |
-| EXP.CLASSIC_CONTEXT | C/X | Partial (Unverified visually) | `ClassicMenuAndUpgrades.cs` | Build-gated; user confirms on-screen once per build. The PC shows it On (you applied it); not yet confirmed via the in-app check. |
+| EXP.CLASSIC_CONTEXT | C/X | Partial (Unverified visually) | `ClassicMenuAndUpgrades.cs` | Build-gated; user confirms on-screen once per build. The owner's PC shows it On; not yet confirmed via the in-app check. |
 | EXP.START_TASKBAR | C/X | Done (manual check pending) | `PreferenceCatalog.cs`, `V14Prefs.cs` | Taskbar alignment, search box mode, Task view button. Widgets not offered (Windows blocks direct changes on recent builds). |
 | EXP.THEME | C | Done | `V14Prefs.cs` `ThemePreference` | Light/Dark for apps and Windows; broadcasts `ImmersiveColorSet`. 1 test. |
 | EXP.GROUPING | R | Partial (best effort, Unverified on screen) | `Operations/V14Grouping.cs` | One switch in Windows appearance. Switches grouping off in every saved folder view that has it (real PC: 260) and sets a "no grouping" default for the six main folder types. Explorer can group a folder again if you choose Group by later, so SWAT reports "Partly on" and offers Apply again. After applying, SWAT asks you to confirm on screen; "No" undoes it and marks it unavailable on that build. 5 tests. Next: confirm visually on this PC. |
-| EXP.FILE_CONTEXT_EXT | not core | Not implemented by design | — | Spec says do not build. |
+| EXP.FILE_CONTEXT_EXT | not core | Not implemented by design | — | Deliberately left out. |
 
 ## 6D Privacy and AI
 | ID | Class | Status | Evidence |
@@ -68,7 +68,7 @@ Automated tests: `dotnet test SWAT.Tests` → 266 passed, 0 failed.
 ## 6F Repairs and network (Tools)
 | ID | Class | Status | Evidence |
 |---|---|---|---|
-| REPAIR.SFC / DISM_CHECK / DISM_RESTORE | C | Done (Unverified on real run) | Classification tests; not yet run elevated on a real PC. |
+| REPAIR.SFC / DISM_CHECK / DISM_RESTORE | C | Done (repairs unverified on a real run) | Classification tests. The owner has run the damage check on a real PC; the two repairs haven't been run yet. |
 | REPAIR.UPDATE | E | Blocked (Settings route) | No validated reset sequence; link to Windows troubleshooters. |
 | REPAIR.ICON | E | Done (manual check pending) | `ie4uinit -show`. |
 | NET.DIAGNOSTICS / NET.FLUSHDNS | C | Done | |
@@ -89,7 +89,7 @@ Automated tests: `dotnet test SWAT.Tests` → 266 passed, 0 failed.
 | SYS.SCHEDULE | Done (manual check pending) | Opt-in four-weekly reminder task that only opens SWAT at Clean & Fix. Status read on the real PC; turning it on was not tested. |
 | SYS.EXPORT_REPORT | Partial | History export (redacted) exists; no combined system report. |
 
-## Added after spec v1.4 (your request)
+## Added later
 | ID | Status | Evidence |
 |---|---|---|
 | NET.LANSPEED | Done; the owner ran it between two real PCs and reported it working | `Operations/LanSpeed.cs`, `LanDiscovery.cs`, `App/LanSpeedWindow.xaml`. 65 tests (real sockets, plus grading). Results open in a popup with a green/amber/red grade against the slower adapter; the two-PC run was on build 2026.12.27.1, before the popup was added, so the popup has only been checked by rendering it in the light and dark themes. Waiting line with three or more PCs, two servers at once and guest Wi-Fi have not been tried on real PCs. Single TCP stream, so very fast links (10 Gbit/s) may read low. |

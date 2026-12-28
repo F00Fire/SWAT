@@ -5,3 +5,6 @@ obj/
 publish/
 dist/
 TestResults/
+
+# Local planning documents: kept on this PC, not published
+SWAT_Kiro_*.md

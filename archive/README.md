@@ -1,1 +1,0 @@
-﻿Superseded UI from builds 2026.12.12.1 and 2026.12.13.1 (card, dashboard and operation-queue screens), replaced by the simplicity-first UI in spec v1.1. Kept for reference only; not compiled (.txt extension).

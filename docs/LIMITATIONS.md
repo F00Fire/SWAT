@@ -1,19 +1,19 @@
 # Known limitations and decisions
 
-Rule from the spec: say what SWAT can inspect, what it changed, what it could not change and what it can restore.
+Rule: say what SWAT can inspect, what it changed, what it could not change and what it can restore.
 
 ## Platform
-- "Supported" = Windows 11 Home/Pro x64, builds 26200 (25H2) up to but not including 28000. The 26H2 build number is **not confirmed**; the range is an assumption. Other builds, editions and ARM64 are shown as Untested; Windows 10 as Unsupported.
+- "Supported" = Home/Pro x64 on Windows 11 builds 26200 (25H2) up to but not including 28000, and on Windows 10 22H2 (see below). The 26H2 build number is **not confirmed**; the range is an assumption. Other Windows 11 builds, other editions and ARM64 are shown as not tested. Windows 10 releases before 22H2 are unsupported.
 - Development machine: Windows 11 Home, build 26300.10251, standard (non-admin) session.
 
 ## Elevation
-- The elevated helper is the same `SWAT.exe` started with `--worker`. A portable EXE in a user-writable folder (for example Downloads) can in principle be replaced by other software running as you before you approve the UAC prompt. UAC shows the file's name and publisher; once the EXE is code-signed, the prompt shows your verified publisher name. Sign before public release.
-- The UAC prompt for an unsigned file shows "Unknown publisher".
-- End-to-end elevation (real UAC prompt, helper, pipe) has **not** been run on a real machine yet; the protocol and refusal rules are covered by automated tests over a real named pipe.
+- The elevated helper is the same `SWAT.exe` started with `--worker`. A portable EXE in a user-writable folder (for example Downloads) can in principle be replaced by other software running as you before you approve the UAC prompt.
+- The EXE is not code-signed, so the UAC prompt shows "Unknown publisher".
+- The real UAC prompt and elevated helper have had little hands-on testing; the protocol and refusal rules are covered by automated tests over a real named pipe.
 - If the helper is killed mid-run, its last journal entry may still read "Running"; it is marked Interrupted the next time SWAT checks history.
 
 ## Restore points
-- Windows limits automatic restore points (normally one per 24 hours) and silently skips extra requests. SWAT reports that as Failed with an explanation, because no new point appeared.
+- Windows normally allows one restore point per 24 hours and silently skips extra requests. If one was made in the last 24 hours, SWAT says "Already have one" and carries on.
 - SWAT never turns System Restore on. If it is off, restore point creation fails and the batch stops unless you choose to continue without one.
 
 ## Repairs and tools
@@ -28,7 +28,7 @@ Rule from the spec: say what SWAT can inspect, what it changed, what it could no
 - Web results in Search, diagnostic data, activity history, Windows Update cleanup and Chrome as default browser are Settings links only. SWAT reports what it can read but makes no change.
 
 ## Startup
-- Toggle covers the current user's Run list and Startup folder only. All-users items, scheduled tasks, services and Store-app startup tasks are listed (where applicable) but not changed.
+- App switches cover the current user's Run list and Startup folder. Non-Microsoft logon and startup tasks can also be switched off (needs administrator permission). All-users items, services and Store-app startup tasks are listed (where applicable) but not changed.
 - The change takes effect the next time you sign in. Running apps are not closed.
 
 ## Cleanup
@@ -38,16 +38,16 @@ Rule from the spec: say what SWAT can inspect, what it changed, what it could no
 - Space preview sizes are estimates; after-run sizes are measured from what was actually removed.
 
 ## Apps
-- Installed apps: desktop apps from Uninstall keys only; Microsoft Store apps are not listed.
-- WinGet: read-only list. Columns are found from the header line; names and ids WinGet truncates with "…" are marked "package id unknown". Uninstall and upgrade are not implemented in this version.
+- Installed apps: desktop apps come from the Uninstall registry keys, and Microsoft Store apps are read separately from Windows.
+- WinGet: columns are found from the header line. Apps whose id WinGet truncates with "…" are marked "package id unknown" in the list and aren't offered for update.
 
 ## Data and packaging
 - History keeps the newest 200 batches.
-- Saved selections (`Save selection...`) contain feature ids only.
+- **Export My Preferences** saves preference ids and chosen options only: no paths, secrets or logs.
 - The EXE is unsigned, so SmartScreen warns downloaders, and each new build starts with no reputation. Windows 11 PCs with Smart App Control turned on may block it with no "Run anyway" option. Signing would not remove the warning at once; reputation builds up over time.
 - Visual checks (scaling, dark/high contrast, keyboard, Narrator) are on the manual test plan and not yet done.
 
-## Added in 2026.12.13.3 (spec v1.4)
+## Added in 2026.12.13.3
 - **Classic right-click menu:** uses the per-user override Windows 11 reads when File Explorer starts. Microsoft may stop honouring it; SWAT asks you to confirm the visible menu once per Windows build and marks it unavailable if you say it didn't work.
 - **Never group files:** best effort. Explorer remembers grouping per folder (Shell Bags), so there is no global setting. SWAT turns grouping off in folders that have it and sets a default for the main folder types; a folder you later change with Group by will group again. Close extra Explorer windows before applying (they can write their old view back), then restart File Explorer. SWAT asks you to confirm on screen once per Windows build.
 - **Recall:** not offered as a switch. Presence and snapshot control can only be verified on a Copilot+ PC; SWAT links to Windows Settings.
