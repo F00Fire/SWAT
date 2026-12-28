@@ -1,4 +1,4 @@
-# Feature status (v1.0, build 2026.12.28.6)
+# Feature status (v1.0, build 2026.12.28.7)
 
 Key: **Done** = real handler, support gating, UI in its one location, verification, error handling and automated tests. **Done (Settings route)** = SWAT shows state and opens the official Windows page because there is no verified supported method. **Partial**, **Missing**, **Blocked** and **Unverified** mark features that are not complete or not yet proven.
 

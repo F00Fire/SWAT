@@ -3,7 +3,7 @@
 A small, portable Windows 10 and 11 utility to inspect, clean and customise a PC safely. One EXE, no installer, no account, no ads, no telemetry.
 
 - Website / downloads: https://andrewcheyne.com/downloads/
-- Version: the app shows `v1.0 (build)`, for example `v1.0 (2026.12.28.6)`. `1.0` is the public version (`ReleaseName` in `Directory.Build.props`). The build (`Version`, format `YYYY.MM.DD.N`) also names the release tag.
+- Version: the app shows `v1.0 (build)`, for example `v1.0 (2026.12.28.7)`. `1.0` is the public version (`ReleaseName` in `Directory.Build.props`). The build (`Version`, format `YYYY.MM.DD.N`) also names the release tag.
 - Changes: [CHANGELOG.md](CHANGELOG.md).
 - Licence: [MIT](LICENSE).
 
@@ -80,7 +80,7 @@ Every push to `main` runs `.github/workflows/release.yml` on a Windows runner: b
 - `SWAT-latest.zip` - the same file under a fixed name, for the website
 - `SWAT-<version>-SHA256.txt` - checksum of SWAT.exe
 
-Bump `<Version>` in `Directory.Build.props` and add a `CHANGELOG.md` section before pushing a new release. Pushing the same version again replaces that release's files. To push without publishing, such as a documentation change, include `[skip ci]` in the commit message.
+Only the newest release is kept: once it is published, the workflow deletes older releases and their tags. Bump `<Version>` in `Directory.Build.props` and add a `CHANGELOG.md` section before pushing a new release. Pushing the same version again replaces that release's files. To push without publishing, such as a documentation change, include `[skip ci]` in the commit message.
 
 Tests that read the real PC (Store apps, WMI, registry, Bluetooth, network) are skipped in the cloud run; run `dotnet test` locally for those.
 

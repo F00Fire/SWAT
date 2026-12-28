@@ -2,6 +2,16 @@
 
 Versions are shown as `v1.0 (YYYY.MM.DD.N)`: the public version, then the build number (build date plus same-day revision). Both are set in `Directory.Build.props`.
 
+## v1.0 (2026.12.28.7)
+
+S.W.A.T. is a small, portable admin tool for Windows 11 and Windows 10 22H2 (Home and Pro, 64-bit). One EXE, no installer.
+
+- **My Preferences:** choose your appearance, File Explorer, privacy, startup and power settings, and apply them together.
+- **Clean & Fix:** clear temporary files, browser caches and the Recycle Bin, and remove broken Installed Apps entries.
+- **Tools:** check and repair Windows, manage apps, remove old Bluetooth devices and saved network logins, manage mapped drives and test LAN speed between two PCs.
+
+The app has not changed since 2026.12.28.6. This release follows a tidy-up of the repository and documents, and GitHub now keeps only the newest release.
+
 ## v1.0 (2026.12.28.6)
 Fixes to **Tools > Fix Windows**.
 

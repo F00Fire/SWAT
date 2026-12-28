@@ -68,3 +68,22 @@ jobs:
           if ($LASTEXITCODE -eq 0) { gh release delete $tag --cleanup-tag --yes }
 
           gh release create $tag (Get-ChildItem $stage).FullName --target $env:GITHUB_SHA --title "S.W.A.T. v$name ($ver)" --notes-file $notesFile --latest
+      - name: Remove older releases
+        # Only the newest release is kept. This step is reached only after the new one was published.
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          [xml]$props = Get-Content Directory.Build.props
+          $ver = ($props.Project.PropertyGroup | Where-Object { $_.Version } | Select-Object -First 1).Version
+          gh release view "v$ver" --json tagName | Out-Null
+          if ($LASTEXITCODE -ne 0) { throw "Release v$ver not found, so nothing was removed" }
+          $tags = gh release list --limit 100 --json tagName --jq '.[].tagName'
+          if ($LASTEXITCODE -ne 0) { throw 'Could not list releases' }
+          foreach ($tag in $tags) {
+            # Leave anything that isn't a build tag, and never remove a newer build than this one.
+            if ($tag -notmatch '^v\d{4}\.\d{2}\.\d{2}\.\d+$') { continue }
+            if ([version]$tag.Substring(1) -ge [version]$ver) { continue }
+            gh release delete $tag --cleanup-tag --yes
+            if ($LASTEXITCODE -ne 0) { throw "Could not remove release $tag" }
+          }
